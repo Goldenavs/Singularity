@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+coverage/
+pnpm-lock.yaml
+packages/shared/src/database.types.ts
+supabase/.temp/
+apps/engine/.venv/
+*.pdf
+*.md
