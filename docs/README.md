@@ -24,8 +24,7 @@ Singularity/
 │  ├─ web/          React + Vite + TypeScript PWA (the client)
 │  └─ engine/       Python FastAPI + SymPy math/AI service
 ├─ packages/
-│  ├─ shared/       TS types, Zod schemas, display constants shared by apps
-│  └─ config/       Shared tsconfig / ESLint / Prettier presets
+│  └─ shared/       TS types, Zod schemas, display constants shared by apps
 ├─ supabase/        Database schema, RLS, RPCs, Edge Functions, DB tests
 ├─ content/         Authored question bank (source of truth for items)
 ├─ docs/            This folder

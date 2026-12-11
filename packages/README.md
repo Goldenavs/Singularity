@@ -9,7 +9,6 @@ Internal libraries consumed by apps (pnpm workspaces).
 ## What goes here
 
 - `shared/`: types, schemas, constants
-- `config/`: lint/format/tsconfig presets
 
 ## Rules
 
