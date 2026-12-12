@@ -69,7 +69,6 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
     <AnimatePresence onExitComplete={onComplete}>
       {visible && (
         <motion.div
-          data-theme="dark"
           role="dialog"
           aria-label="Singularity splash screen"
           onClick={dismiss}
