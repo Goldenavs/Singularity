@@ -1,0 +1,21 @@
+# Design System Rules (Event Horizon & Photon)
+
+- **Tokens only (SRS 9.8):** Never hard-code hex colors in components. Use Tailwind token classes (`bg-bg`, `bg-surface`, `text-text`, `bg-primary`, `text-accent-text`, etc.) backed by CSS variables in `apps/web/src/styles/tokens.css`.
+- **Color semantics (SRS 9.5):**
+  - ~70% neutrals, ~20% surfaces/borders, <=10% accent.
+  - **Orange (`--primary`)** = do or progress (primary CTA, boss HP, XP, active tab, focus ring). One primary button per view. Text on orange is always `--on-primary` (`#0A0610`).
+  - **Violet (`--accent`)** = know or select (links, selected chips, info, Versus, ghost track). Never used for commit buttons.
+  - **Crimson (`--danger`)** = HP loss, wrong answers, destructive actions only.
+  - Never rely on color alone — pair with icon + text label.
+- **Gradients & glow (SRS 9.6):** Only the `.accretion-ring` conic gradient (emblem, hero ring, Singularity badge, boss-clear burst) is allowed. No mesh gradients, pastel washes, or glassmorphism blur stacks.
+- **Typography (SRS 9.7):**
+  - `font-display` (Orbitron): uppercase only, short strings (wordmark, hero, rank/boss names), never below 14 px or in paragraphs.
+  - `font-hud` (Chakra Petch): headings, labels, buttons, tabs, chips.
+  - `font-body` (IBM Plex Sans): question prompts, explanations, reading text.
+  - `font-mono` (JetBrains Mono) + `tabular-nums`: all live numbers (Elo, HP, timers, damage, coins, keystrokes).
+- **Mobile & accessibility (SRS 8.6, 9.9, 9.10):**
+  - Primary viewport `375 px` with zero horizontal page scroll; formulas/tables scroll inside their own container.
+  - Touch targets >= 44 px; inputs >= 16 px (prevents iOS zoom).
+  - No emojis in core controls — use icons (`lucide-react` / Game-icons vectors with `currentColor`).
+  - Respect `prefers-reduced-motion` and test both dark and light themes on every route.
+  - Keep KaTeX MathML output enabled for screen readers.
