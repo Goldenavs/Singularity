@@ -18,7 +18,7 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts",
-    "engine:dev": "uv --directory apps/engine run fastapi dev src/engine/main.py",
+    "engine:dev": "uv --directory apps/engine run uvicorn engine.main:app --reload",
     "engine:test": "uv --directory apps/engine run pytest"
   },
   "prettier": {

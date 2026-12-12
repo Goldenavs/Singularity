@@ -5,6 +5,7 @@ coverage/
 pnpm-lock.yaml
 packages/shared/src/database.types.ts
 supabase/.temp/
+supabase/config.jsonc
 apps/engine/.venv/
 *.pdf
 *.md
