@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/Button';
 import { AuthSidebar } from './AuthSidebar';
 import { DiagnosticRunner } from './DiagnosticRunner';
 import { ExamCountdown } from './ExamCountdown';
-import { HeroSingularityField } from './HeroSingularityField';
 import { InAppBrowserBanner } from './InAppBrowserBanner';
 import { LandingNavbar } from './LandingNavbar';
 import { LandingSections } from './LandingSections';
@@ -70,9 +69,6 @@ export function LandingPage() {
           id="hero"
           className="relative flex min-h-[calc(100dvh-57px)] flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-12 sm:px-6"
         >
-          {/* Layer B: Blueprint grid, CE glyphs, event-horizon reticles & living geodesic curve */}
-          <HeroSingularityField />
-
           <div className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
             {diagnosticActive ? (
               <DiagnosticRunner onExit={() => setDiagnosticActive(false)} />
