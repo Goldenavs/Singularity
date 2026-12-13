@@ -478,11 +478,11 @@ export function AuthSidebar({
           </div>
         </motion.button>
 
-        {/* Scrollable Content Mask */}
-        <div className="absolute inset-0 overflow-y-auto overflow-x-hidden">
+        {/* Scrollable Content Mask (no visible scrollbar inside left auth panel) */}
+        <div className="no-scrollbar absolute inset-0 overflow-y-auto overflow-x-hidden">
           <div
             className={[
-              'flex min-h-full w-full flex-col justify-center px-7 py-10 transition-opacity duration-300',
+              'flex min-h-full w-full flex-col justify-center px-7 py-6 transition-opacity duration-300',
               isCollapsed ? 'pointer-events-none invisible opacity-0' : 'visible opacity-100',
             ].join(' ')}
           >
@@ -507,7 +507,7 @@ export function AuthSidebar({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-r border-line bg-surface px-6 py-8"
+              className="no-scrollbar relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-r border-line bg-surface px-6 py-8"
             >
               <button
                 type="button"

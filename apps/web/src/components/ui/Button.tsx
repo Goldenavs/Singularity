@@ -91,10 +91,10 @@ function renderInner(
 
   const innerSurface =
     variant === 'accent'
-      ? 'bg-surface-2 text-accent-text'
+      ? 'bg-surface-2 text-accent-text group-hover:bg-surface'
       : variant === 'danger'
-        ? 'bg-surface text-danger'
-        : 'bg-surface text-text group-hover:text-accent-text';
+        ? 'bg-surface-2 text-danger'
+        : 'bg-surface-2 text-text group-hover:bg-surface group-hover:text-accent-text';
 
   return (
     <span

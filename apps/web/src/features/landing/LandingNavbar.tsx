@@ -12,11 +12,16 @@ const NAV_LINKS = [
 ] as const;
 
 interface LandingNavbarProps {
+  sidebarCollapsed: boolean;
   onOpenAuth: () => void;
   onStartDiagnostic: () => void;
 }
 
-export function LandingNavbar({ onOpenAuth, onStartDiagnostic }: LandingNavbarProps) {
+export function LandingNavbar({
+  sidebarCollapsed,
+  onOpenAuth,
+  onStartDiagnostic,
+}: LandingNavbarProps) {
   const { theme, setTheme } = useTheme();
 
   const toggleTheme = () => {
@@ -26,7 +31,15 @@ export function LandingNavbar({ onOpenAuth, onStartDiagnostic }: LandingNavbarPr
   return (
     <header className="sticky top-0 z-20 border-b border-line/80 bg-bg/95">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="#hero" className="flex items-center gap-2.5">
+        <a
+          href="#hero"
+          className={[
+            'flex items-center gap-2.5',
+            !sidebarCollapsed && 'lg:pointer-events-none lg:invisible',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           <SingularityEmblem size="sm" />
           <span className="font-display text-xs font-extrabold uppercase tracking-[0.1em] text-text sm:text-sm">
             {APP_NAME}

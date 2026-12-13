@@ -38,6 +38,7 @@ export function LandingPage() {
         <InAppBrowserBanner />
 
         <LandingNavbar
+          sidebarCollapsed={sidebarCollapsed}
           onOpenAuth={() => setMobileAuthOpen(true)}
           onStartDiagnostic={handleStartDiagnostic}
         />

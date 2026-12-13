@@ -2,51 +2,51 @@
 
 :root,
 [data-theme='dark'] {
-  --bg: #07060b;
-  --surface: #0f0d17;
-  --surface-2: #17131f;
-  --line: #2b2540;
+  --bg: #0b0a12;
+  --surface: #151323;
+  --surface-2: #1f1c33;
+  --line: #3c355c;
 
-  --text: #f6f4fb;
-  --muted: #b3adc7;
-  --dim: #7d7794;
+  --text: #faf9ff;
+  --muted: #cbc5df;
+  --dim: #968eb2;
 
   --primary: #ff6a00;
-  --primary-hover: #ff8a33;
+  --primary-hover: #ff852b;
   --primary-pressed: #e85d00;
   --on-primary: #0a0610;
-  --primary-text: #ff6a00;
+  --primary-text: #ff852b;
 
-  --accent: #a24bff;
-  --accent-hover: #b772ff;
+  --accent: #b05cff;
+  --accent-hover: #c585ff;
   --on-accent: #0a0610;
-  --accent-text: #a24bff;
+  --accent-text: #c484ff;
 
   --success: #2ee6a6;
-  --danger: #ff2e63;
+  --danger: #ff3b6b;
   --warning: #ffc233;
 
-  --rank-initiate: #8b86a0;
-  --rank-vector: #7b4dff;
-  --rank-catalyst: #a24bff;
+  --rank-initiate: #9a94b0;
+  --rank-vector: #885eff;
+  --rank-catalyst: #b05cff;
   --rank-apex: #ff6a00;
   --rank-event-horizon: #ffb020;
   --rank-singularity: #ffffff;
 
-  --glow-primary: 0 0 12px rgb(255 106 0 / 0.35);
-  --glow-accent: 0 0 12px rgb(162 75 255 / 0.35);
+  --glow-primary: 0 0 16px rgb(255 106 0 / 0.42);
+  --glow-accent: 0 0 16px rgb(176 92 255 / 0.38);
   color-scheme: dark;
 }
 
 [data-theme='light'] {
-  --bg: #f7f5fb;
+  --bg: #f4f2f9;
   --surface: #ffffff;
-  --surface-2: #efecf6;
-  --line: #d6d1e4;
+  --surface-2: #ebe7f5;
+  --line: #cbc4de;
 
   --text: #0b0912;
-  --muted: #4a445e;
-  --dim: #6b6580;
+  --muted: #433d57;
+  --dim: #655f7a;
 
   --primary: #ff6a00;
   --primary-hover: #e85d00;
@@ -77,14 +77,14 @@
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
-    --bg: #f7f5fb;
+    --bg: #f4f2f9;
     --surface: #ffffff;
-    --surface-2: #efecf6;
-    --line: #d6d1e4;
+    --surface-2: #ebe7f5;
+    --line: #cbc4de;
 
     --text: #0b0912;
-    --muted: #4a445e;
-    --dim: #6b6580;
+    --muted: #433d57;
+    --dim: #655f7a;
 
     --primary: #ff6a00;
     --primary-hover: #e85d00;
