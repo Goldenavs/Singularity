@@ -12,7 +12,7 @@ describe('App smoke tests', () => {
       </Providers>,
     );
 
-    expect(screen.getByRole('heading', { name: /singularity/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /singularity/i })).toBeInTheDocument();
     expect(screen.getByText(/reach your singularity\./i)).toBeInTheDocument();
   });
 

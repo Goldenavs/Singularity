@@ -26,11 +26,7 @@
   background: conic-gradient(from 0deg, var(--primary), var(--accent), var(--primary));
 }
 
-/* Chamfered & slanted HUD geometry utilities (SRS 9.6) */
-.clip-blade {
-  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
-}
-
+/* Chamfered HUD geometry utilities (SRS 9.6) */
 .clip-chamfer-sm {
   clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
 }
@@ -59,6 +55,19 @@
       transparent 1px
     );
   background-size: 24px 24px;
+}
+
+@keyframes singularity-shine {
+  0% {
+    transform: translateX(-160%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(460%) skewX(-20deg);
+  }
+}
+
+.animate-shine {
+  animation: singularity-shine 1.3s ease-in-out infinite;
 }
 
 /* Splash screen starfield + chromatic slice-glitch (theme-aware) */

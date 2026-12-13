@@ -1,136 +1,153 @@
 import { APP_NAME } from '@singularity/shared';
-import { ArrowRight, Compass, LogIn, Moon, Sun } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDown, ArrowRight, Compass, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import { useTheme } from '@/app/providers';
 import { SingularityEmblem } from '@/components/game/SingularityEmblem';
 import { Button } from '@/components/ui/Button';
+import { AuthSidebar } from './AuthSidebar';
 import { DiagnosticRunner } from './DiagnosticRunner';
 import { ExamCountdown } from './ExamCountdown';
 import { InAppBrowserBanner } from './InAppBrowserBanner';
+import { LandingNavbar } from './LandingNavbar';
+import { LandingSections } from './LandingSections';
 
 export function LandingPage() {
-  const { theme, setTheme } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileAuthOpen, setMobileAuthOpen] = useState(false);
   const [diagnosticActive, setDiagnosticActive] = useState(false);
 
-  const cycleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
+  const handleStartDiagnostic = () => {
+    setDiagnosticActive(true);
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
   };
 
   return (
-    <div className="relative flex min-h-dvh flex-col bg-bg text-text">
-      <InAppBrowserBanner />
+    <div className="flex min-h-dvh w-full bg-bg text-text">
+      {/* Left Collapsible / Draggable Auth Sidebar (desktop fixed + mobile drawer) */}
+      <AuthSidebar
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={setSidebarCollapsed}
+        mobileOpen={mobileAuthOpen}
+        onCloseMobile={() => setMobileAuthOpen(false)}
+      />
 
-      {/* Minimal top header */}
-      <header className="relative z-10 mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
-        <Link
-          to="/"
-          onClick={() => setDiagnosticActive(false)}
-          className="flex items-center gap-2.5"
+      {/* Right Main Scrollable Landing Experience */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <InAppBrowserBanner />
+
+        <LandingNavbar
+          onOpenAuth={() => setMobileAuthOpen(true)}
+          onStartDiagnostic={handleStartDiagnostic}
+        />
+
+        {/* SECTION 1: HERO (INSTAPLAY FIRST) */}
+        <section
+          id="hero"
+          className="splash-starfield relative flex min-h-[calc(100dvh-57px)] flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-12 sm:px-6"
         >
-          <SingularityEmblem size="sm" />
-          <span className="font-display text-sm font-extrabold uppercase tracking-[0.08em] text-text">
-            {APP_NAME}
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={cycleTheme}
-            aria-label="Toggle color theme"
-            className="clip-chamfer-sm flex h-11 w-11 cursor-pointer items-center justify-center bg-line p-px transition-colors hover:bg-accent"
+          {/* Rotating orbital reticle rings */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 800 800"
+            className="pointer-events-none absolute h-[min(115vw,760px)] w-[min(115vw,760px)] text-line/50"
+            fill="none"
           >
-            <span className="clip-chamfer-sm flex h-full w-full items-center justify-center bg-surface text-muted hover:text-text">
-              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-            </span>
-          </button>
+            <g className="animate-orbit-slow origin-center">
+              <circle cx="400" cy="400" r="350" stroke="currentColor" strokeDasharray="4 10" />
+              <circle cx="400" cy="50" r="3.5" fill="var(--primary)" />
+            </g>
+            <g className="animate-orbit-reverse origin-center">
+              <circle cx="400" cy="400" r="245" stroke="currentColor" strokeDasharray="16 8 2 8" />
+              <circle cx="645" cy="400" r="3" fill="var(--accent)" />
+            </g>
+            <circle cx="400" cy="400" r="145" stroke="currentColor" strokeWidth="0.75" />
+          </svg>
 
-          <Button to="/auth" variant="secondary" size="sm" icon={<LogIn className="h-3.5 w-3.5" />}>
-            Log In
-          </Button>
-        </div>
-      </header>
+          <div className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
+            {diagnosticActive ? (
+              <DiagnosticRunner onExit={() => setDiagnosticActive(false)} />
+            ) : (
+              <motion.div
+                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                className="flex w-full flex-col items-center"
+              >
+                <SingularityEmblem size="xl" showTicks />
 
-      {/* Main hero or inline 5-item diagnostic */}
-      <main className="relative flex flex-1 flex-col items-center justify-center overflow-hidden px-4 py-8">
-        {/* Subtle orbital reticle backdrop */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 800 800"
-          className="pointer-events-none absolute h-[min(110vw,740px)] w-[min(110vw,740px)] text-line/45"
-          fill="none"
-        >
-          <circle cx="400" cy="400" r="340" stroke="currentColor" strokeDasharray="4 10" />
-          <circle cx="400" cy="400" r="240" stroke="currentColor" strokeDasharray="16 8 2 8" />
-          <circle cx="400" cy="400" r="145" stroke="currentColor" strokeWidth="0.75" />
-        </svg>
+                <span className="clip-chamfer-sm mt-7 inline-flex items-center gap-1.5 border border-accent/40 bg-surface px-3.5 py-1 font-hud text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-text">
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  Philippine CELE · 2027 Season
+                </span>
 
-        <div className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
-          {diagnosticActive ? (
-            <DiagnosticRunner onExit={() => setDiagnosticActive(false)} />
-          ) : (
-            <>
-              <SingularityEmblem size="lg" showTicks />
+                <h1 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-[0.08em] text-text sm:text-5xl">
+                  {APP_NAME}
+                </h1>
 
-              <p className="mt-7 font-hud text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
-                Philippine Civil Engineering Licensure Exam
-              </p>
+                <p className="mt-3 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+                  Reach your singularity. Converge speed, deterministic engineering math, and
+                  boss-battle progression into real board readiness.
+                </p>
 
-              <h1 className="mt-2 font-display text-3xl font-extrabold uppercase tracking-[0.06em] text-text sm:text-5xl">
-                {APP_NAME}
-              </h1>
+                <div className="mt-7 flex w-full justify-center">
+                  <ExamCountdown />
+                </div>
 
-              <p className="mt-2.5 max-w-md text-base text-muted sm:text-lg">
-                Reach your singularity. Sharpen speed, accuracy, and board readiness with zero
-                sign-up wall.
-              </p>
+                {/* Instaplay CTAs (no login wall) */}
+                <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    fullWidth
+                    onClick={handleStartDiagnostic}
+                    icon={<ArrowRight className="h-4 w-4" />}
+                  >
+                    Start 5-Item Diagnostic
+                  </Button>
+                  <Button
+                    to="/quests/ce"
+                    variant="secondary"
+                    size="lg"
+                    icon={<Compass className="h-4 w-4" />}
+                  >
+                    Instaplay Hub
+                  </Button>
+                </div>
 
-              <div className="mt-7 flex w-full justify-center">
-                <ExamCountdown />
-              </div>
+                <p className="mt-3 font-hud text-[11px] font-semibold uppercase tracking-[0.12em] text-dim">
+                  No sign-up wall · Answer your first item in 5 seconds
+                </p>
 
-              {/* Primary + secondary chamfered CTAs */}
-              <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
-                <Button
-                  variant="primary"
-                  size="lg"
-                  fullWidth
-                  onClick={() => setDiagnosticActive(true)}
-                  icon={<ArrowRight className="h-4 w-4" />}
+                <a
+                  href="#mission"
+                  className="mt-10 inline-flex items-center gap-1.5 font-hud text-xs font-semibold uppercase tracking-[0.14em] text-dim transition-colors hover:text-accent-text"
                 >
-                  Start 5-Item Diagnostic
-                </Button>
-                <Button
-                  to="/quests"
-                  variant="secondary"
-                  size="lg"
-                  icon={<Compass className="h-4 w-4" />}
-                >
-                  Skip to Quests
-                </Button>
-              </div>
+                  <span>Explore the system</span>
+                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </motion.div>
+            )}
+          </div>
+        </section>
 
-              <p className="mt-3 font-hud text-xs uppercase tracking-[0.1em] text-dim">
-                No sign-up required · Instant provisional Elo
-              </p>
-            </>
-          )}
-        </div>
-      </main>
+        {/* SECTIONS 2–5: STORY, MODES, MATH ENGINE, RANK LADDER */}
+        <LandingSections onStartDiagnostic={handleStartDiagnostic} />
 
-      {/* Quiet compliance footer (SRS 11.2) */}
-      <footer className="relative z-10 border-t border-line/60 px-4 py-4 text-center text-xs text-dim">
-        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-2 sm:flex-row">
-          <span>Independent study software · Not affiliated with or endorsed by the PRC.</span>
-          <Link
-            to="/legal"
-            className="text-muted underline-offset-4 hover:text-accent-text hover:underline"
-          >
-            About, Attributions &amp; Privacy
-          </Link>
-        </div>
-      </footer>
+        {/* FOOTER */}
+        <footer className="border-t border-line/70 bg-surface px-4 py-6 text-xs text-dim sm:px-6">
+          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 sm:flex-row">
+            <span>Independent study software · Not affiliated with or endorsed by the PRC.</span>
+            <Link
+              to="/legal"
+              className="text-muted underline-offset-4 hover:text-accent-text hover:underline"
+            >
+              About, Attributions &amp; Privacy
+            </Link>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }

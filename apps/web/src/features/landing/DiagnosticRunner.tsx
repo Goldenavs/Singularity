@@ -121,7 +121,7 @@ export function DiagnosticRunner({ onExit }: DiagnosticRunnerProps) {
           <span
             key={item.id}
             className={[
-              'clip-blade h-1.5 transition-colors',
+              'clip-chamfer-sm h-1.5 transition-colors',
               i < index ? 'bg-primary' : i === index ? 'bg-accent' : 'bg-line',
             ].join(' ')}
           />
@@ -162,7 +162,7 @@ export function DiagnosticRunner({ onExit }: DiagnosticRunnerProps) {
               >
                 <span
                   className={[
-                    'clip-blade flex h-7 w-8 shrink-0 items-center justify-center font-mono text-xs font-bold',
+                    'clip-chamfer-sm flex h-7 w-8 shrink-0 items-center justify-center font-mono text-xs font-bold',
                     isSelected
                       ? 'bg-accent text-on-accent'
                       : 'bg-surface-2 text-muted group-hover:text-accent-text',

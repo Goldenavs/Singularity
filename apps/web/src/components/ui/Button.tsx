@@ -47,17 +47,21 @@ function renderInner(
     </span>
   );
 
-  // Primary CTA: slanted Accretion Blade parallelogram
+  // Primary CTA: 45-degree chamfered HUD blade with subtle shine sweep on hover
   if (variant === 'primary') {
     return (
       <span
         className={cn(
-          'clip-blade inline-flex items-center justify-center bg-primary text-on-primary transition-colors group-hover:bg-primary-hover group-active:bg-primary-hover',
+          'clip-chamfer-sm relative inline-flex items-center justify-center overflow-hidden bg-primary text-on-primary transition-colors group-hover:bg-primary-hover group-active:bg-primary-hover',
           SIZE_CLASSES[size],
           fullWidth && 'w-full',
         )}
       >
-        {content}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:animate-shine group-hover:opacity-100"
+        />
+        <span className="relative z-10">{content}</span>
       </span>
     );
   }
