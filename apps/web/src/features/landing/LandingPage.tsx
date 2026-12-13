@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/Button';
 import { AuthSidebar } from './AuthSidebar';
 import { DiagnosticRunner } from './DiagnosticRunner';
 import { ExamCountdown } from './ExamCountdown';
+import { HeroSingularityField } from './HeroSingularityField';
 import { InAppBrowserBanner } from './InAppBrowserBanner';
 import { LandingNavbar } from './LandingNavbar';
 import { LandingSections } from './LandingSections';
+import { SingularityAmbientCanvas } from './SingularityAmbientCanvas';
 
 const heroContainer: Variants = {
   hidden: { opacity: 0 },
@@ -41,7 +43,10 @@ export function LandingPage() {
   };
 
   return (
-    <div className="flex min-h-dvh w-full bg-bg text-text">
+    <div className="relative flex min-h-dvh w-full text-text">
+      {/* Layer A: Full-page ultra-subtle cosmic gravitational drift */}
+      <SingularityAmbientCanvas />
+
       {/* Left Collapsible / Draggable Auth Sidebar (desktop fixed + mobile drawer) */}
       <AuthSidebar
         isCollapsed={sidebarCollapsed}
@@ -51,7 +56,7 @@ export function LandingPage() {
       />
 
       {/* Right Main Scrollable Landing Experience */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <InAppBrowserBanner />
 
         <LandingNavbar
@@ -63,25 +68,10 @@ export function LandingPage() {
         {/* SECTION 1: HERO (INSTAPLAY FIRST) */}
         <section
           id="hero"
-          className="splash-starfield relative flex min-h-[calc(100dvh-57px)] flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-12 sm:px-6"
+          className="relative flex min-h-[calc(100dvh-57px)] flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-12 sm:px-6"
         >
-          {/* Rotating orbital reticle rings */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 800 800"
-            className="pointer-events-none absolute h-[min(115vw,760px)] w-[min(115vw,760px)] text-line/55"
-            fill="none"
-          >
-            <g className="animate-orbit-slow origin-center">
-              <circle cx="400" cy="400" r="350" stroke="currentColor" strokeDasharray="4 10" />
-              <circle cx="400" cy="50" r="3.5" fill="var(--primary)" />
-            </g>
-            <g className="animate-orbit-reverse origin-center">
-              <circle cx="400" cy="400" r="245" stroke="currentColor" strokeDasharray="16 8 2 8" />
-              <circle cx="645" cy="400" r="3" fill="var(--accent)" />
-            </g>
-            <circle cx="400" cy="400" r="145" stroke="currentColor" strokeWidth="0.75" />
-          </svg>
+          {/* Layer B: Blueprint grid, CE glyphs, event-horizon reticles & living geodesic curve */}
+          <HeroSingularityField />
 
           <div className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
             {diagnosticActive ? (
