@@ -199,11 +199,11 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.35, delay: idx * 0.08 }}
               >
-                <HudCard reticles className="h-full">
+                <HudCard reticles interactive className="h-full">
                   <div className="flex items-start justify-between gap-3">
                     <span
                       className={[
-                        'clip-chamfer-sm inline-flex h-10 w-10 items-center justify-center bg-surface-2',
+                        'clip-chamfer-sm inline-flex h-10 w-10 items-center justify-center bg-surface-2 transition-transform duration-200 group-hover/card:scale-110',
                         mode.accent === 'primary' ? 'text-primary-text' : 'text-accent-text',
                       ].join(' ')}
                     >
@@ -273,12 +273,17 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {CALCTECH_KEYS.map((key, idx) => (
-                  <span
+                  <motion.span
                     key={`${key}-${idx}`}
-                    className="clip-chamfer-sm border border-line bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-text"
+                    whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.06 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+                    transition={{ type: 'spring', stiffness: 450, damping: 22 }}
+                    className="clip-chamfer-sm inline-flex cursor-default bg-line p-px transition-colors hover:bg-accent"
                   >
-                    {key}
-                  </span>
+                    <span className="clip-chamfer-sm bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-text">
+                      {key}
+                    </span>
+                  </motion.span>
                 ))}
               </div>
             </div>
@@ -306,9 +311,10 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
               key={tier.name}
               initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
+              whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.02 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: idx * 0.05 }}
-              className="clip-chamfer-sm bg-line p-px"
+              transition={{ type: 'spring', stiffness: 360, damping: 24, delay: idx * 0.04 }}
+              className="group clip-chamfer-sm bg-line p-px transition-colors duration-200 hover:bg-primary"
             >
               <div className="clip-chamfer-sm flex h-full flex-col justify-between bg-surface p-3.5">
                 <div className="flex items-center justify-between">

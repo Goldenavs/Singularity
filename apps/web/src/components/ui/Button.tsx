@@ -41,37 +41,41 @@ function renderInner(
   children: ReactNode,
 ) {
   const content = (
-    <span className="inline-flex items-center justify-center gap-2 font-hud font-semibold uppercase tracking-[0.07em]">
-      {icon}
+    <span className="relative z-10 inline-flex items-center justify-center gap-2 font-hud font-semibold uppercase tracking-[0.07em]">
+      {icon && (
+        <span className="inline-flex transition-transform duration-200 group-hover:translate-x-0.5">
+          {icon}
+        </span>
+      )}
       <span>{children}</span>
     </span>
   );
 
-  // Primary CTA: 45-degree chamfered HUD blade with subtle shine sweep on hover
+  // Primary CTA: 45-degree chamfered HUD blade with animated shine sweep on hover
   if (variant === 'primary') {
     return (
       <span
         className={cn(
-          'clip-chamfer-sm relative inline-flex items-center justify-center overflow-hidden bg-primary text-on-primary transition-colors group-hover:bg-primary-hover group-active:bg-primary-hover',
+          'clip-chamfer-sm relative inline-flex items-center justify-center overflow-hidden bg-primary text-on-primary transition-colors duration-200 group-hover:bg-primary-hover',
           SIZE_CLASSES[size],
           fullWidth && 'w-full',
         )}
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 group-hover:animate-shine group-hover:opacity-100"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:animate-shine group-hover:opacity-100"
         />
-        <span className="relative z-10">{content}</span>
+        {content}
       </span>
     );
   }
 
-  // Ghost: clean hairline-free action
+  // Ghost: clean minimal action
   if (variant === 'ghost') {
     return (
       <span
         className={cn(
-          'inline-flex items-center justify-center px-3 text-muted transition-colors group-hover:text-text',
+          'inline-flex items-center justify-center px-3 text-muted transition-colors duration-200 group-hover:text-text',
           SIZE_CLASSES[size],
           fullWidth && 'w-full',
         )}
@@ -81,7 +85,7 @@ function renderInner(
     );
   }
 
-  // Secondary / Accent / Danger: 45-degree chamfered HUD frame with crisp 1px outer border
+  // Secondary / Accent / Danger: unbroken 1px 45-degree chamfered outline + hover sheen
   const borderBg =
     variant === 'accent'
       ? 'bg-accent group-hover:bg-accent-hover'
@@ -99,31 +103,42 @@ function renderInner(
   return (
     <span
       className={cn(
-        'clip-chamfer-sm inline-flex p-px transition-colors',
+        'clip-chamfer-sm inline-flex p-px transition-colors duration-200',
         borderBg,
         fullWidth && 'w-full',
       )}
     >
       <span
         className={cn(
-          'clip-chamfer-sm inline-flex w-full items-center justify-center transition-colors',
+          'clip-chamfer-sm relative inline-flex w-full items-center justify-center overflow-hidden transition-colors duration-200',
           innerSurface,
           SIZE_CLASSES[size],
         )}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-text/10 to-transparent opacity-0 group-hover:animate-shine group-hover:opacity-100"
+        />
         {content}
       </span>
     </span>
   );
 }
 
+const SPRING = { type: 'spring' as const, stiffness: 420, damping: 24 };
+
 export function Button(props: ButtonProps) {
   const prefersReducedMotion = useReducedMotion();
   const { variant = 'primary', size = 'md', fullWidth = false, icon, children, className } = props;
 
+  const hoverMotion = prefersReducedMotion ? undefined : { y: -2, scale: 1.015 };
+  const tapMotion = prefersReducedMotion ? undefined : { y: 0, scale: 0.97 };
+
   const wrapperClass = cn(
-    'group inline-flex cursor-pointer select-none items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45',
-    variant === 'primary' && 'drop-shadow-[0_0_10px_rgb(255_106_0/0.25)]',
+    'group inline-flex cursor-pointer select-none items-center justify-center transition-[filter] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45',
+    variant === 'primary' &&
+      'drop-shadow-[0_0_10px_rgb(255_106_0/0.28)] hover:drop-shadow-[0_0_18px_rgb(255_106_0/0.5)]',
+    variant === 'secondary' && 'hover:drop-shadow-[0_0_12px_rgb(176_92_255/0.24)]',
     fullWidth && 'w-full',
     className,
   );
@@ -132,7 +147,6 @@ export function Button(props: ButtonProps) {
 
   if (props.to !== undefined) {
     const { to, ...linkRest } = props;
-    // Strip BaseProps already consumed
     const rest = { ...linkRest } as Partial<RouterLinkButtonProps>;
     delete rest.variant;
     delete rest.size;
@@ -143,8 +157,9 @@ export function Button(props: ButtonProps) {
 
     return (
       <motion.span
-        whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-        transition={{ duration: 0.1 }}
+        whileHover={hoverMotion}
+        whileTap={tapMotion}
+        transition={SPRING}
         className={cn('inline-flex', fullWidth && 'w-full')}
       >
         <Link to={to} className={wrapperClass} {...rest}>
@@ -166,8 +181,9 @@ export function Button(props: ButtonProps) {
   return (
     <motion.button
       type={buttonRest.type ?? 'button'}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-      transition={{ duration: 0.1 }}
+      whileHover={buttonRest.disabled ? undefined : hoverMotion}
+      whileTap={buttonRest.disabled ? undefined : tapMotion}
+      transition={SPRING}
       className={wrapperClass}
       {...(buttonRest as Record<string, unknown>)}
     >

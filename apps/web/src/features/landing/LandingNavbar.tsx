@@ -1,4 +1,5 @@
 import { APP_NAME } from '@singularity/shared';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { LogIn, Moon, Play, Sun } from 'lucide-react';
 import { useTheme } from '@/app/providers';
 import { SingularityEmblem } from '@/components/game/SingularityEmblem';
@@ -23,6 +24,7 @@ export function LandingNavbar({
   onStartDiagnostic,
 }: LandingNavbarProps) {
   const { theme, setTheme } = useTheme();
+  const prefersReducedMotion = useReducedMotion();
 
   const toggleTheme = () => {
     setTheme(theme === 'light' ? 'dark' : 'light');
@@ -34,14 +36,14 @@ export function LandingNavbar({
         <a
           href="#hero"
           className={[
-            'flex items-center gap-2.5',
+            'group flex items-center gap-2.5 transition-opacity duration-200',
             !sidebarCollapsed && 'lg:pointer-events-none lg:invisible',
           ]
             .filter(Boolean)
             .join(' ')}
         >
           <SingularityEmblem size="sm" />
-          <span className="font-display text-xs font-extrabold uppercase tracking-[0.1em] text-text sm:text-sm">
+          <span className="font-display text-xs font-extrabold uppercase tracking-[0.1em] text-text transition-colors group-hover:text-primary-text sm:text-sm">
             {APP_NAME}
           </span>
         </a>
@@ -51,24 +53,53 @@ export function LandingNavbar({
             <a
               key={link.href}
               href={link.href}
-              className="font-hud text-xs font-semibold uppercase tracking-[0.12em] text-muted transition-colors hover:text-accent-text"
+              className="group relative py-1 font-hud text-xs font-semibold uppercase tracking-[0.12em] text-muted transition-colors duration-200 hover:text-text"
             >
-              {link.label}
+              <span>{link.label}</span>
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[2px] origin-left scale-x-0 bg-primary transition-transform duration-200 group-hover:scale-x-100"
+              />
             </a>
           ))}
         </nav>
 
         <div className="flex items-center gap-2">
-          <button
+          <motion.button
             type="button"
+            whileHover={prefersReducedMotion ? undefined : { y: -1, scale: 1.05 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 24 }}
             onClick={toggleTheme}
             aria-label="Toggle color theme"
-            className="clip-chamfer-sm flex h-10 w-10 cursor-pointer items-center justify-center bg-line p-px transition-colors hover:bg-accent"
+            className="group clip-chamfer-sm flex h-10 w-10 cursor-pointer items-center justify-center bg-line p-px transition-colors duration-200 hover:bg-accent"
           >
-            <span className="clip-chamfer-sm flex h-full w-full items-center justify-center bg-surface text-muted hover:text-text">
-              {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            <span className="clip-chamfer-sm flex h-full w-full items-center justify-center bg-surface-2 text-muted transition-colors group-hover:bg-surface group-hover:text-accent-text">
+              <AnimatePresence mode="wait" initial={false}>
+                {theme === 'light' ? (
+                  <motion.span
+                    key="moon"
+                    initial={prefersReducedMotion ? false : { rotate: -45, opacity: 0, scale: 0.7 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { rotate: 45, opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    <Moon className="h-4 w-4" />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="sun"
+                    initial={prefersReducedMotion ? false : { rotate: -45, opacity: 0, scale: 0.7 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={prefersReducedMotion ? undefined : { rotate: 45, opacity: 0, scale: 0.7 }}
+                    transition={{ duration: 0.18 }}
+                  >
+                    <Sun className="h-4 w-4" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </span>
-          </button>
+          </motion.button>
 
           <Button
             variant="secondary"

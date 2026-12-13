@@ -1,5 +1,5 @@
 import { APP_NAME } from '@singularity/shared';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { ArrowDown, ArrowRight, Compass, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -11,6 +11,23 @@ import { ExamCountdown } from './ExamCountdown';
 import { InAppBrowserBanner } from './InAppBrowserBanner';
 import { LandingNavbar } from './LandingNavbar';
 import { LandingSections } from './LandingSections';
+
+const heroContainer: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08, delayChildren: 0.06 },
+  },
+};
+
+const heroItem: Variants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { type: 'spring', stiffness: 280, damping: 24 },
+  },
+};
 
 export function LandingPage() {
   const prefersReducedMotion = useReducedMotion();
@@ -52,7 +69,7 @@ export function LandingPage() {
           <svg
             aria-hidden="true"
             viewBox="0 0 800 800"
-            className="pointer-events-none absolute h-[min(115vw,760px)] w-[min(115vw,760px)] text-line/50"
+            className="pointer-events-none absolute h-[min(115vw,760px)] w-[min(115vw,760px)] text-line/55"
             fill="none"
           >
             <g className="animate-orbit-slow origin-center">
@@ -71,33 +88,56 @@ export function LandingPage() {
               <DiagnosticRunner onExit={() => setDiagnosticActive(false)} />
             ) : (
               <motion.div
-                initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                initial={prefersReducedMotion ? 'visible' : 'hidden'}
+                animate="visible"
+                variants={heroContainer}
                 className="flex w-full flex-col items-center"
               >
-                <SingularityEmblem size="xl" showTicks />
+                {/* Ambient floating Singularity Emblem */}
+                <motion.div
+                  variants={heroItem}
+                  animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+                  transition={
+                    prefersReducedMotion
+                      ? undefined
+                      : { duration: 4.8, repeat: Infinity, ease: 'easeInOut' }
+                  }
+                >
+                  <SingularityEmblem size="xl" showTicks />
+                </motion.div>
 
-                <span className="clip-chamfer-sm mt-7 inline-flex items-center gap-1.5 border border-accent/40 bg-surface px-3.5 py-1 font-hud text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-text">
-                  <Sparkles className="h-3 w-3" aria-hidden="true" />
-                  Philippine CELE · 2027 Season
-                </span>
+                {/* Unbroken chamfered season badge */}
+                <motion.div variants={heroItem} className="clip-chamfer-sm mt-7 bg-accent/65 p-px">
+                  <span className="clip-chamfer-sm inline-flex items-center gap-1.5 bg-surface px-3.5 py-1 font-hud text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-text">
+                    <Sparkles className="h-3 w-3" aria-hidden="true" />
+                    Philippine CELE · 2027 Season
+                  </span>
+                </motion.div>
 
-                <h1 className="mt-4 font-display text-3xl font-extrabold uppercase tracking-[0.08em] text-text sm:text-5xl">
+                <motion.h1
+                  variants={heroItem}
+                  className="mt-4 font-display text-3xl font-extrabold uppercase tracking-[0.08em] text-text sm:text-5xl"
+                >
                   {APP_NAME}
-                </h1>
+                </motion.h1>
 
-                <p className="mt-3 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
+                <motion.p
+                  variants={heroItem}
+                  className="mt-3 max-w-lg text-base leading-relaxed text-muted sm:text-lg"
+                >
                   Reach your singularity. Converge speed, deterministic engineering math, and
                   boss-battle progression into real board readiness.
-                </p>
+                </motion.p>
 
-                <div className="mt-7 flex w-full justify-center">
+                <motion.div variants={heroItem} className="mt-7 flex w-full justify-center">
                   <ExamCountdown />
-                </div>
+                </motion.div>
 
                 {/* Instaplay CTAs (no login wall) */}
-                <div className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+                <motion.div
+                  variants={heroItem}
+                  className="mt-7 flex w-full max-w-md flex-col gap-3 sm:flex-row sm:justify-center"
+                >
                   <Button
                     variant="primary"
                     size="lg"
@@ -115,19 +155,33 @@ export function LandingPage() {
                   >
                     Instaplay Hub
                   </Button>
-                </div>
+                </motion.div>
 
-                <p className="mt-3 font-hud text-[11px] font-semibold uppercase tracking-[0.12em] text-dim">
+                <motion.p
+                  variants={heroItem}
+                  className="mt-3 font-hud text-[11px] font-semibold uppercase tracking-[0.12em] text-dim"
+                >
                   No sign-up wall · Answer your first item in 5 seconds
-                </p>
+                </motion.p>
 
-                <a
+                <motion.a
+                  variants={heroItem}
                   href="#mission"
-                  className="mt-10 inline-flex items-center gap-1.5 font-hud text-xs font-semibold uppercase tracking-[0.14em] text-dim transition-colors hover:text-accent-text"
+                  className="group mt-10 inline-flex items-center gap-1.5 font-hud text-xs font-semibold uppercase tracking-[0.14em] text-dim transition-colors hover:text-accent-text"
                 >
                   <span>Explore the system</span>
-                  <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                  <motion.span
+                    animate={prefersReducedMotion ? undefined : { y: [0, 4, 0] }}
+                    transition={
+                      prefersReducedMotion
+                        ? undefined
+                        : { duration: 1.8, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                    className="inline-flex"
+                  >
+                    <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  </motion.span>
+                </motion.a>
               </motion.div>
             )}
           </div>

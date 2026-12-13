@@ -171,9 +171,11 @@ export function AuthSidebar({
             exit={{ opacity: 0, height: 0 }}
             className="mb-4 overflow-hidden"
           >
-            <div className="clip-chamfer-sm flex items-center gap-2 border border-danger/50 bg-danger/10 p-3 text-xs text-danger">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <p>{errorMsg}</p>
+            <div className="clip-chamfer-sm bg-danger/70 p-px">
+              <div className="clip-chamfer-sm flex items-center gap-2 bg-surface-2 p-3 text-xs text-danger">
+                <AlertCircle className="h-4 w-4 shrink-0" />
+                <p>{errorMsg}</p>
+              </div>
             </div>
           </motion.div>
         )}
@@ -184,9 +186,11 @@ export function AuthSidebar({
             exit={{ opacity: 0, height: 0 }}
             className="mb-4 overflow-hidden"
           >
-            <div className="clip-chamfer-sm flex items-center gap-2 border border-success/50 bg-success/10 p-3 text-xs text-success">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-              <p>{noticeMsg}</p>
+            <div className="clip-chamfer-sm bg-success/70 p-px">
+              <div className="clip-chamfer-sm flex items-center gap-2 bg-surface-2 p-3 text-xs text-success">
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <p>{noticeMsg}</p>
+              </div>
             </div>
           </motion.div>
         )}
@@ -453,29 +457,34 @@ export function AuthSidebar({
           className="absolute -right-2 top-0 z-40 h-full w-4 cursor-ew-resize"
         />
 
-        {/* Drag / Click Handle */}
+        {/* Drag / Click Handle (unbroken 1px chamfered outline + spring hover) */}
         <motion.button
           type="button"
           onClick={() => onToggleCollapse(!isCollapsed)}
           drag="x"
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.2}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.94 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 24 }}
           onDragEnd={(_, info) => {
             if (info.offset.x < -20 && !isCollapsed) onToggleCollapse(true);
             else if (info.offset.x > 20 && isCollapsed) onToggleCollapse(false);
           }}
           aria-label={isCollapsed ? 'Expand sign-in panel' : 'Collapse sign-in panel'}
-          className="clip-chamfer-sm absolute -right-4 top-1/2 z-50 flex h-16 w-8 -translate-y-1/2 cursor-pointer items-center justify-center border border-line bg-surface-2 text-muted transition-colors hover:border-primary hover:text-primary-text active:cursor-grabbing"
+          className="group clip-chamfer-sm absolute -right-4 top-1/2 z-50 h-16 w-8 -translate-y-1/2 cursor-pointer bg-line p-px transition-colors duration-200 hover:bg-primary active:cursor-grabbing"
         >
-          <div className="flex flex-col items-center justify-center gap-1">
-            <span className="h-1 w-1 rounded-full bg-current opacity-50" />
-            {isCollapsed ? (
-              <ChevronRight className="h-4 w-4" />
-            ) : (
-              <ChevronLeft className="h-4 w-4" />
-            )}
-            <span className="h-1 w-1 rounded-full bg-current opacity-50" />
-          </div>
+          <span className="clip-chamfer-sm flex h-full w-full flex-col items-center justify-center gap-1 bg-surface-2 text-muted transition-colors duration-200 group-hover:bg-surface group-hover:text-primary-text">
+            <span className="h-1 w-1 rounded-full bg-current opacity-55" />
+            <span className="transition-transform duration-200 group-hover:scale-110">
+              {isCollapsed ? (
+                <ChevronRight className="h-4 w-4" />
+              ) : (
+                <ChevronLeft className="h-4 w-4" />
+              )}
+            </span>
+            <span className="h-1 w-1 rounded-full bg-current opacity-55" />
+          </span>
         </motion.button>
 
         {/* Scrollable Content Mask (no visible scrollbar inside left auth panel) */}
@@ -509,14 +518,18 @@ export function AuthSidebar({
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
               className="no-scrollbar relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-r border-line bg-surface px-6 py-8"
             >
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
                 onClick={onCloseMobile}
                 aria-label="Close sign-in panel"
-                className="clip-chamfer-sm absolute right-4 top-4 flex h-10 w-10 cursor-pointer items-center justify-center border border-line bg-surface-2 text-muted hover:text-text"
+                className="group clip-chamfer-sm absolute right-4 top-4 h-10 w-10 cursor-pointer bg-line p-px transition-colors hover:bg-primary"
               >
-                <X className="h-4 w-4" />
-              </button>
+                <span className="clip-chamfer-sm flex h-full w-full items-center justify-center bg-surface-2 text-muted transition-colors group-hover:text-text">
+                  <X className="h-4 w-4" />
+                </span>
+              </motion.button>
               <div className="my-auto pt-4">{formBody}</div>
             </motion.aside>
           </div>

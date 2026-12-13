@@ -1,3 +1,4 @@
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CalendarClock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -26,6 +27,7 @@ function pad(n: number): string {
 }
 
 export function ExamCountdown() {
+  const prefersReducedMotion = useReducedMotion();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(computeTimeLeft);
 
   useEffect(() => {
@@ -37,13 +39,13 @@ export function ExamCountdown() {
     { label: 'DAYS', value: String(timeLeft.days).padStart(2, '0') },
     { label: 'HRS', value: pad(timeLeft.hours) },
     { label: 'MIN', value: pad(timeLeft.minutes) },
-    { label: 'SEC', value: pad(timeLeft.seconds) },
+    { label: 'SEC', value: pad(timeLeft.seconds), tick: true },
   ];
 
   return (
     <div className="clip-chamfer-sm w-full max-w-md bg-line p-px">
       <div className="clip-chamfer-sm bg-surface px-4 py-3">
-        <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-hud font-semibold uppercase tracking-[0.1em] text-muted">
+        <div className="mb-2 flex items-center justify-between gap-2 font-hud text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
           <span className="inline-flex items-center gap-1.5">
             <CalendarClock className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
             CELE Target Window
@@ -55,10 +57,25 @@ export function ExamCountdown() {
           {cells.map((cell) => (
             <div
               key={cell.label}
-              className="border border-line/80 bg-surface-2 px-2 py-2 text-center"
+              className="overflow-hidden border border-line/80 bg-surface-2 px-2 py-2 text-center"
             >
-              <div className="tabular-nums font-mono text-xl font-bold text-text sm:text-2xl">
-                {cell.value}
+              <div className="tabular-nums relative flex h-7 items-center justify-center font-mono text-xl font-bold text-text sm:h-8 sm:text-2xl">
+                {cell.tick && !prefersReducedMotion ? (
+                  <AnimatePresence mode="popLayout" initial={false}>
+                    <motion.span
+                      key={cell.value}
+                      initial={{ y: -8, opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: 8, opacity: 0 }}
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      className="inline-block"
+                    >
+                      {cell.value}
+                    </motion.span>
+                  </AnimatePresence>
+                ) : (
+                  <span>{cell.value}</span>
+                )}
               </div>
               <div className="mt-0.5 font-hud text-[10px] font-semibold uppercase tracking-[0.12em] text-dim">
                 {cell.label}
