@@ -129,7 +129,8 @@ export function AuthSidebar({
     navigate('/quests/ce');
   };
 
-  const widthClass = isCollapsed ? 'lg:w-[44px]' : 'lg:w-[30%] lg:min-w-[360px] lg:max-w-[440px]';
+  // Single clamp() width target (no toggling min-w/max-w) so expand/collapse glides without snapping
+  const widthClass = isCollapsed ? 'lg:w-[44px]' : 'lg:w-[clamp(360px,30vw,440px)]';
 
   const formBody = (
     <motion.div
@@ -435,7 +436,7 @@ export function AuthSidebar({
       {/* Desktop spacer matching fixed sidebar width */}
       <div
         className={[
-          'hidden shrink-0 transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:block',
+          'hidden shrink-0 transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:block',
           widthClass,
         ].join(' ')}
       />
@@ -444,7 +445,7 @@ export function AuthSidebar({
       <aside
         aria-label="Account sign-in panel"
         className={[
-          'fixed left-0 top-0 z-30 hidden h-screen shrink-0 flex-col justify-center border-r border-line bg-surface transition-all duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:flex',
+          'fixed left-0 top-0 z-30 hidden h-screen shrink-0 flex-col justify-center border-r border-line bg-surface transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:flex',
           widthClass,
         ].join(' ')}
       >
@@ -487,11 +488,11 @@ export function AuthSidebar({
           </span>
         </motion.button>
 
-        {/* Scrollable Content Mask (no visible scrollbar inside left auth panel) */}
+        {/* Scrollable Content Mask (fixed inner width prevents text reflow jitter during glide) */}
         <div className="no-scrollbar absolute inset-0 overflow-y-auto overflow-x-hidden">
           <div
             className={[
-              'flex min-h-full w-full flex-col justify-center px-7 py-6 transition-opacity duration-300',
+              'flex min-h-full w-[clamp(360px,30vw,440px)] flex-col justify-center px-7 py-6 transition-opacity duration-300',
               isCollapsed ? 'pointer-events-none invisible opacity-0' : 'visible opacity-100',
             ].join(' ')}
           >
