@@ -67,14 +67,17 @@ export function LandingNavbar({
         <div className="flex items-center gap-2">
           <motion.button
             type="button"
-            whileHover={prefersReducedMotion ? undefined : { y: -1, scale: 1.05 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 420, damping: 24 }}
             onClick={toggleTheme}
             aria-label="Toggle color theme"
             className="group clip-chamfer-sm flex h-10 w-10 cursor-pointer items-center justify-center bg-line p-px transition-colors duration-200 hover:bg-accent"
           >
-            <span className="clip-chamfer-sm flex h-full w-full items-center justify-center bg-surface-2 text-muted transition-colors group-hover:bg-surface group-hover:text-accent-text">
+            <span className="clip-chamfer-sm relative flex h-full w-full items-center justify-center overflow-hidden bg-surface-2 text-muted transition-colors group-hover:bg-surface group-hover:text-accent-text">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-text/15 to-transparent opacity-0 group-hover:animate-shine-once"
+              />
               <AnimatePresence mode="wait" initial={false}>
                 {theme === 'light' ? (
                   <motion.span

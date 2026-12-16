@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { MathText } from '@/components/math/MathText';
 import { Button } from '@/components/ui/Button';
+import { GlitchText } from '@/components/ui/GlitchText';
 import { HudCard } from '@/components/ui/HudCard';
 
 const SUBJECT_PREVIEW = [
@@ -95,9 +96,11 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
           <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
             01 // The Problem &amp; Convergence
           </p>
-          <h2 className="font-hud text-2xl font-bold text-text sm:text-4xl">
-            Passive reading fades under a 6-hour board clock.
-          </h2>
+          <GlitchText
+            as="h2"
+            text="Passive reading fades under a 6-hour board clock."
+            className="font-hud text-2xl font-bold text-text sm:text-4xl"
+          />
           <p className="text-base leading-relaxed text-muted">
             Static review PDFs hide your blind spots until exam day. Singularity tracks your skill
             separately across <strong className="text-text">PSAD</strong>,{' '}
@@ -183,9 +186,11 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
           <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-primary-text">
             02 // Combat Modes
           </p>
-          <h2 className="font-hud text-2xl font-bold text-text sm:text-4xl">
-            Every study session has stakes and momentum.
-          </h2>
+          <GlitchText
+            as="h2"
+            text="Every study session has stakes and momentum."
+            className="font-hud text-2xl font-bold text-text sm:text-4xl"
+          />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -203,7 +208,7 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
                   <div className="flex items-start justify-between gap-3">
                     <span
                       className={[
-                        'clip-chamfer-sm inline-flex h-10 w-10 items-center justify-center bg-surface-2 transition-transform duration-200 group-hover/card:scale-110',
+                        'clip-chamfer-sm inline-flex h-10 w-10 items-center justify-center bg-surface-2',
                         mode.accent === 'primary' ? 'text-primary-text' : 'text-accent-text',
                       ].join(' ')}
                     >
@@ -229,9 +234,11 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
             <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
               03 // Deterministic Math Engine
             </p>
-            <h2 className="font-hud text-2xl font-bold text-text sm:text-4xl">
-              Verified by SymPy. Never memorized by luck.
-            </h2>
+            <GlitchText
+              as="h2"
+              text="Verified by SymPy. Never memorized by luck."
+              className="font-hud text-2xl font-bold text-text sm:text-4xl"
+            />
             <p className="text-base leading-relaxed text-muted">
               Parametric Python templates generate randomized realistic engineering inputs with one
               exact symbolic answer and three realistic error-model distractors — plus step-by-step{' '}
@@ -273,17 +280,18 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {CALCTECH_KEYS.map((key, idx) => (
-                  <motion.span
+                  <span
                     key={`${key}-${idx}`}
-                    whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.06 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
-                    transition={{ type: 'spring', stiffness: 450, damping: 22 }}
-                    className="clip-chamfer-sm inline-flex cursor-default bg-line p-px transition-colors hover:bg-accent"
+                    className="group clip-chamfer-sm inline-flex cursor-default bg-line p-px transition-colors duration-200 hover:bg-accent"
                   >
-                    <span className="clip-chamfer-sm bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-text">
-                      {key}
+                    <span className="clip-chamfer-sm relative overflow-hidden bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-text">
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-text/15 to-transparent opacity-0 group-hover:animate-shine-once"
+                      />
+                      <span className="relative z-10">{key}</span>
                     </span>
-                  </motion.span>
+                  </span>
                 ))}
               </div>
             </div>
@@ -297,9 +305,11 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
           <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-primary-text">
             04 // Accretion Heat Scale
           </p>
-          <h2 className="font-hud text-2xl font-bold text-text sm:text-4xl">
-            Climb from cold dust to Singularity.
-          </h2>
+          <GlitchText
+            as="h2"
+            text="Climb from cold dust to Singularity."
+            className="font-hud text-2xl font-bold text-text sm:text-4xl"
+          />
           <p className="text-base text-muted">
             Guess-adjusted Elo rewards genuine mastery, not random guessing or pay-to-win grinding.
           </p>
@@ -311,12 +321,15 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
               key={tier.name}
               initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
               whileInView={{ opacity: 1, y: 0 }}
-              whileHover={prefersReducedMotion ? undefined : { y: -4, scale: 1.02 }}
               viewport={{ once: true }}
-              transition={{ type: 'spring', stiffness: 360, damping: 24, delay: idx * 0.04 }}
+              transition={{ duration: 0.3, delay: idx * 0.04 }}
               className="group clip-chamfer-sm bg-line p-px transition-colors duration-200 hover:bg-primary"
             >
-              <div className="clip-chamfer-sm flex h-full flex-col justify-between bg-surface p-3.5">
+              <div className="clip-chamfer-sm relative flex h-full flex-col justify-between overflow-hidden bg-surface p-3.5">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-text/10 to-transparent opacity-0 group-hover:animate-shine-once"
+                />
                 <div className="flex items-center justify-between">
                   <span
                     aria-hidden="true"
@@ -349,9 +362,11 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
               <p className="font-hud text-xs font-semibold uppercase tracking-[0.14em] text-primary-text">
                 Ready in 5 seconds
               </p>
-              <h3 className="mt-1 font-display text-xl font-extrabold uppercase tracking-[0.06em] text-text sm:text-2xl">
-                Find your starting Elo right now.
-              </h3>
+              <GlitchText
+                as="h3"
+                text="Find your starting Elo right now."
+                className="mt-1 font-display text-xl font-extrabold uppercase tracking-[0.06em] text-text sm:text-2xl"
+              />
               <p className="mt-1 text-sm text-muted">
                 Five real CELE items. Zero sign-up required to start.
               </p>

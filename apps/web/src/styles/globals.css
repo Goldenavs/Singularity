@@ -95,14 +95,48 @@
 @keyframes singularity-shine {
   0% {
     transform: translateX(-160%) skewX(-20deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
   }
   100% {
     transform: translateX(460%) skewX(-20deg);
+    opacity: 0;
   }
 }
 
-.animate-shine {
-  animation: singularity-shine 1.3s ease-in-out infinite;
+/* Runs once left-to-right on hover */
+.animate-shine-once {
+  animation: singularity-shine 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+/* Scroll-triggered chromatic slice-glitch reveal for section headings */
+.glitch-reveal {
+  position: relative;
+  display: inline-block;
+}
+
+.glitch-reveal::before,
+.glitch-reveal::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.glitch-reveal[data-active='true']::before {
+  color: var(--primary);
+  animation: singularity-glitch-orange 0.65s steps(2, end) forwards;
+}
+
+.glitch-reveal[data-active='true']::after {
+  color: var(--accent);
+  animation: singularity-glitch-violet 0.65s steps(2, end) forwards;
 }
 
 /* Splash screen starfield + chromatic slice-glitch (theme-aware) */
@@ -268,6 +302,9 @@
 @media (prefers-reduced-motion: reduce) {
   .glitch-word::before,
   .glitch-word::after,
+  .glitch-reveal::before,
+  .glitch-reveal::after,
+  .animate-shine-once,
   .animate-orbit-slow,
   .animate-orbit-reverse {
     animation: none !important;

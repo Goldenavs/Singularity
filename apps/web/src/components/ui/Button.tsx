@@ -42,16 +42,12 @@ function renderInner(
 ) {
   const content = (
     <span className="relative z-10 inline-flex items-center justify-center gap-2 font-hud font-semibold uppercase tracking-[0.07em]">
-      {icon && (
-        <span className="inline-flex transition-transform duration-200 group-hover:translate-x-0.5">
-          {icon}
-        </span>
-      )}
+      {icon && <span className="inline-flex">{icon}</span>}
       <span>{children}</span>
     </span>
   );
 
-  // Primary CTA: 45-degree chamfered HUD blade with animated shine sweep on hover
+  // Primary CTA: 45-degree chamfered HUD blade with single left-to-right shine sweep on hover
   if (variant === 'primary') {
     return (
       <span
@@ -63,7 +59,7 @@ function renderInner(
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:animate-shine group-hover:opacity-100"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent opacity-0 group-hover:animate-shine-once"
         />
         {content}
       </span>
@@ -117,7 +113,7 @@ function renderInner(
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-text/10 to-transparent opacity-0 group-hover:animate-shine group-hover:opacity-100"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full bg-gradient-to-r from-transparent via-text/15 to-transparent opacity-0 group-hover:animate-shine-once"
         />
         {content}
       </span>
@@ -131,14 +127,12 @@ export function Button(props: ButtonProps) {
   const prefersReducedMotion = useReducedMotion();
   const { variant = 'primary', size = 'md', fullWidth = false, icon, children, className } = props;
 
-  const hoverMotion = prefersReducedMotion ? undefined : { y: -2, scale: 1.015 };
-  const tapMotion = prefersReducedMotion ? undefined : { y: 0, scale: 0.97 };
+  const tapMotion = prefersReducedMotion ? undefined : { scale: 0.985 };
 
   const wrapperClass = cn(
     'group inline-flex cursor-pointer select-none items-center justify-center transition-[filter] duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-45',
     variant === 'primary' &&
-      'drop-shadow-[0_0_10px_rgb(255_106_0/0.28)] hover:drop-shadow-[0_0_18px_rgb(255_106_0/0.5)]',
-    variant === 'secondary' && 'hover:drop-shadow-[0_0_12px_rgb(176_92_255/0.24)]',
+      'drop-shadow-[0_0_10px_rgb(255_106_0/0.25)] hover:drop-shadow-[0_0_16px_rgb(255_106_0/0.45)]',
     fullWidth && 'w-full',
     className,
   );
@@ -157,7 +151,6 @@ export function Button(props: ButtonProps) {
 
     return (
       <motion.span
-        whileHover={hoverMotion}
         whileTap={tapMotion}
         transition={SPRING}
         className={cn('inline-flex', fullWidth && 'w-full')}
@@ -181,7 +174,6 @@ export function Button(props: ButtonProps) {
   return (
     <motion.button
       type={buttonRest.type ?? 'button'}
-      whileHover={buttonRest.disabled ? undefined : hoverMotion}
       whileTap={buttonRest.disabled ? undefined : tapMotion}
       transition={SPRING}
       className={wrapperClass}

@@ -1,4 +1,3 @@
-import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { cn } from '../game/cn';
 
@@ -30,9 +29,7 @@ export function HudCard({
   className,
   innerClassName,
 }: HudCardProps) {
-  const prefersReducedMotion = useReducedMotion();
-
-  const cardBody = (
+  return (
     <div
       className={cn(
         'clip-chamfer-md relative p-px transition-colors duration-300',
@@ -44,38 +41,32 @@ export function HudCard({
     >
       <div
         className={cn(
-          'clip-chamfer-md relative h-full w-full p-5 sm:p-6',
+          'clip-chamfer-md relative h-full w-full overflow-hidden p-5 sm:p-6',
           elevated ? 'bg-surface-2' : 'bg-surface',
           grid && 'hud-grid',
           innerClassName,
         )}
       >
+        {interactive && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full bg-gradient-to-r from-transparent via-text/8 to-transparent opacity-0 group-hover/card:animate-shine-once"
+          />
+        )}
         {reticles && (
           <>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-dim/70 transition-all duration-300 group-hover/card:h-3.5 group-hover/card:w-3.5 group-hover/card:border-primary"
+              className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-dim/70 transition-colors duration-300 group-hover/card:border-primary"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l border-dim/70 transition-all duration-300 group-hover/card:h-3.5 group-hover/card:w-3.5 group-hover/card:border-accent"
+              className="pointer-events-none absolute bottom-2.5 left-2.5 h-2.5 w-2.5 border-b border-l border-dim/70 transition-colors duration-300 group-hover/card:border-accent"
             />
           </>
         )}
-        {children}
+        <div className="relative z-10">{children}</div>
       </div>
     </div>
-  );
-
-  if (!interactive) return cardBody;
-
-  return (
-    <motion.div
-      whileHover={prefersReducedMotion ? undefined : { y: -4 }}
-      transition={{ type: 'spring', stiffness: 360, damping: 24 }}
-      className="h-full"
-    >
-      {cardBody}
-    </motion.div>
   );
 }
