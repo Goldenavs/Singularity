@@ -26,7 +26,11 @@ function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-export function ExamCountdown() {
+interface ExamCountdownProps {
+  compact?: boolean;
+}
+
+export function ExamCountdown({ compact = false }: ExamCountdownProps) {
   const prefersReducedMotion = useReducedMotion();
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(computeTimeLeft);
 
@@ -34,6 +38,23 @@ export function ExamCountdown() {
     const id = window.setInterval(() => setTimeLeft(computeTimeLeft()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  if (compact) {
+    return (
+      <div className="clip-chamfer-sm inline-flex bg-line p-px">
+        <div className="clip-chamfer-sm inline-flex flex-wrap items-center gap-2.5 bg-surface/90 px-3.5 py-1.5 backdrop-blur-md">
+          <span className="inline-flex items-center gap-1.5 font-hud text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+            <CalendarClock className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
+            CELE · Mar 1, 2027
+          </span>
+          <span className="tabular-nums font-mono text-xs font-bold text-text">
+            {String(timeLeft.days).padStart(2, '0')}d : {pad(timeLeft.hours)}h :{' '}
+            {pad(timeLeft.minutes)}m : {pad(timeLeft.seconds)}s
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   const cells = [
     { label: 'DAYS', value: String(timeLeft.days).padStart(2, '0') },

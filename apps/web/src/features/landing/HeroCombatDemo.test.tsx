@@ -1,0 +1,43 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+import { DIAGNOSTIC_ITEMS } from '@/data/diagnostic-items';
+import { HeroCombatDemo } from './HeroCombatDemo';
+
+describe('HeroCombatDemo', () => {
+  it('renders Horizon Sentinel, full HP, and the first question immediately', () => {
+    render(
+      <MemoryRouter>
+        <HeroCombatDemo />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText('Horizon Sentinel')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: /horizon sentinel health/i })).toHaveAttribute(
+      'aria-valuenow',
+      '900',
+    );
+    expect(screen.getByText(DIAGNOSTIC_ITEMS[0]!.prompt)).toBeInTheDocument();
+  });
+
+  it('opens the Singularity Portal after 3 correct strikes', async () => {
+    render(
+      <MemoryRouter>
+        <HeroCombatDemo />
+      </MemoryRouter>,
+    );
+
+    for (let i = 0; i < 3; i += 1) {
+      const item = DIAGNOSTIC_ITEMS[i]!;
+      const correctChoice = item.choices[item.previewAnswerIndex];
+      const btn = await screen.findByRole(
+        'button',
+        { name: new RegExp(correctChoice, 'i') },
+        { timeout: 3000 },
+      );
+      fireEvent.click(btn);
+    }
+
+    expect(await screen.findByText(/horizon breached/i, {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^enter the singularity$/i })).toBeInTheDocument();
+  });
+});

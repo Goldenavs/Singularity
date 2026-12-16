@@ -476,19 +476,21 @@ export function AuthSidebar({ isCollapsed, onToggleCollapse }: AuthSidebarProps)
           </span>
         </motion.button>
 
-        {/* Content Mask: glitch-in on open, clean normal fade on close (desktop); always visible on mobile */}
+        {/* Content Mask: outer div handles smooth fade-out on close; inner div plays glitch-in on open */}
         <div className="no-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden lg:absolute lg:inset-0">
           <div
             aria-hidden={isCollapsed}
-            style={!isCollapsed ? { animationDelay: '110ms' } : undefined}
             className={[
-              'flex min-h-full w-full flex-col justify-center px-6 py-10 transition-opacity duration-200 lg:w-[clamp(360px,30vw,440px)] lg:px-7 lg:py-6',
-              isCollapsed
-                ? 'lg:pointer-events-none lg:opacity-0'
-                : 'opacity-100 lg:animate-glitch-in',
+              'flex min-h-full w-full flex-col justify-center px-6 py-10 transition-opacity duration-300 ease-out lg:w-[clamp(360px,30vw,440px)] lg:px-7 lg:py-6',
+              isCollapsed ? 'lg:pointer-events-none lg:opacity-0' : 'opacity-100',
             ].join(' ')}
           >
-            {formBody}
+            <div
+              style={!isCollapsed ? { animationDelay: '110ms' } : undefined}
+              className={!isCollapsed ? 'animate-glitch-in' : undefined}
+            >
+              {formBody}
+            </div>
 
             {/* Mobile scroll-down cue to reveal the landing page below */}
             <a
