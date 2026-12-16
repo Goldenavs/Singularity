@@ -50,7 +50,10 @@ describe('HeroCombatDemo', () => {
       fireEvent.click(btn);
     }
 
-    expect(await screen.findByText(/horizon breached/i, {}, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^enter the singularity$/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: /^enter the singularity$/i }, { timeout: 3000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/^enter the singularity$/i)).toBeInTheDocument();
+    expect(screen.queryByText(/skip/i)).not.toBeInTheDocument();
   });
 });

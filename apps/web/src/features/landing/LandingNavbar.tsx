@@ -79,10 +79,6 @@ export function LandingNavbar({ sidebarCollapsed, onNavigateSection }: LandingNa
 
   const leftOffsetClass = sidebarCollapsed ? 'lg:left-[44px]' : 'lg:left-[clamp(360px,30vw,440px)]';
 
-  const leftOffsetClass = sidebarCollapsed
-    ? 'lg:left-[44px]'
-    : 'lg:left-[clamp(360px,30vw,440px)]';
-
   return (
     <div
       aria-hidden={!visible}
@@ -95,11 +91,12 @@ export function LandingNavbar({ sidebarCollapsed, onNavigateSection }: LandingNa
         aria-label="Landing navigation"
         initial={false}
         animate={{
-          y: visible ? 0 : -110,
+          y: visible ? 0 : -72,
+          scale: visible ? 1 : 0.985,
           opacity: visible ? 1 : 0,
         }}
         transition={{
-          duration: prefersReducedMotion ? 0.15 : 0.36,
+          duration: prefersReducedMotion ? 0.15 : 0.68,
           ease: [0.22, 1, 0.36, 1],
         }}
         className="flex w-full flex-col items-center px-3 py-3 sm:px-5 sm:py-4"
