@@ -35,34 +35,34 @@ export function LandingPage() {
   useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [mobileAuthOpen, setMobileAuthOpen] = useState(false);
   const [diagnosticActive, setDiagnosticActive] = useState(false);
 
   const handleStartDiagnostic = () => {
     setDiagnosticActive(true);
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    const heroEl = document.getElementById('hero');
+    if (heroEl) {
+      const top = heroEl.getBoundingClientRect().top + window.scrollY - 72;
+      window.scrollTo({
+        top: Math.max(0, top),
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    }
   };
 
   return (
-    <div className="relative flex min-h-dvh w-full text-text">
-      {/* Layer A: Full-page ultra-subtle cosmic gravitational drift */}
+    <div className="relative flex min-h-dvh w-full flex-col text-text lg:flex-row">
+      {/* Full-page cosmic smoke + interactive particle canvas */}
       <SingularityAmbientCanvas />
 
-      {/* Left Collapsible / Draggable Auth Sidebar (desktop fixed + mobile drawer) */}
-      <AuthSidebar
-        isCollapsed={sidebarCollapsed}
-        onToggleCollapse={setSidebarCollapsed}
-        mobileOpen={mobileAuthOpen}
-        onCloseMobile={() => setMobileAuthOpen(false)}
-      />
+      {/* Mobile: full-screen initial auth panel; Desktop: fixed collapsible/draggable left panel */}
+      <AuthSidebar isCollapsed={sidebarCollapsed} onToggleCollapse={setSidebarCollapsed} />
 
-      {/* Right Main Scrollable Landing Experience */}
+      {/* Main Scrollable Landing Experience */}
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <InAppBrowserBanner />
 
         <LandingNavbar
           sidebarCollapsed={sidebarCollapsed}
-          onOpenAuth={() => setMobileAuthOpen(true)}
           onNavigateSection={() => setDiagnosticActive(false)}
         />
 

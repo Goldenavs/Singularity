@@ -146,7 +146,7 @@
   animation: singularity-hover-glitch 0.28s steps(2, end) 1;
 }
 
-/* Smooth animated purple <-> orange color flow for navbar hover & active states */
+/* Smooth animated purple <-> orange color flow for the currently active/selected navbar section */
 @keyframes singularity-energy-text {
   0%,
   100% {
@@ -159,25 +159,40 @@
   }
 }
 
-@keyframes singularity-energy-bar {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-}
-
-.nav-energy-active,
-.nav-energy-link:hover {
+.nav-energy-active {
   animation: singularity-energy-text 2.2s ease-in-out infinite;
 }
 
-.nav-energy-bar {
-  background: linear-gradient(90deg, var(--accent), var(--primary), var(--accent));
-  background-size: 200% 100%;
-  animation: singularity-energy-bar 2.4s ease-in-out infinite;
+/* Glitch-in and glitch-out transitions for sidebar & navbar brand text */
+@keyframes singularity-glitch-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-5px);
+    text-shadow:
+      2px 0 var(--primary),
+      -2px 0 var(--accent);
+  }
+  35% {
+    opacity: 0.85;
+    transform: translateX(3px);
+    text-shadow:
+      -2px 0 var(--primary),
+      2px 0 var(--accent);
+  }
+  65% {
+    opacity: 0.65;
+    transform: translateX(-1.5px);
+    text-shadow: 1.5px 0 var(--accent);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    text-shadow: none;
+  }
+}
+
+.animate-glitch-in {
+  animation: singularity-glitch-in 0.32s steps(2, end) both;
 }
 
 /* Scroll-triggered 3-tier glitch reveal hierarchy */
@@ -430,7 +445,9 @@
   .glitch-reveal-subheading,
   .glitch-reveal-body,
   .group:hover .hover-glitch-once,
-  .glitch-letter-active,
+  .group\/card:hover .hover-glitch-once,
+  .animate-glitch-in,
+  .nav-energy-active,
   .animate-shine-once,
   .animate-orbit-slow,
   .animate-orbit-reverse {

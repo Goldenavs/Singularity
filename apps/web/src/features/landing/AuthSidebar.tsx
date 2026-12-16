@@ -11,7 +11,6 @@ import {
   Lock,
   Mail,
   User,
-  X,
   XCircle,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
@@ -72,16 +71,9 @@ const itemVariants: Variants = {
 interface AuthSidebarProps {
   isCollapsed: boolean;
   onToggleCollapse: (next: boolean) => void;
-  mobileOpen: boolean;
-  onCloseMobile: () => void;
 }
 
-export function AuthSidebar({
-  isCollapsed,
-  onToggleCollapse,
-  mobileOpen,
-  onCloseMobile,
-}: AuthSidebarProps) {
+export function AuthSidebar({ isCollapsed, onToggleCollapse }: AuthSidebarProps) {
   const navigate = useNavigate();
 
   const [isLogin, setIsLogin] = useState(true);
@@ -119,13 +111,11 @@ export function AuthSidebar({
         : 'UI preview: Account form validated. Entering CE Hub...',
     );
     window.setTimeout(() => {
-      onCloseMobile();
       navigate('/quests/ce');
     }, 650);
   };
 
   const handleGuestLogin = () => {
-    onCloseMobile();
     navigate('/quests/ce');
   };
 
@@ -436,24 +426,24 @@ export function AuthSidebar({
         ].join(' ')}
       />
 
-      {/* Desktop Fixed Collapsible/Draggable Frosted Glass Sidebar */}
+      {/* Mobile: full-viewport initial screen stacked above landing; Desktop: fixed collapsible/draggable left panel */}
       <aside
         aria-label="Account sign-in panel"
         className={[
-          'fixed left-0 top-0 z-30 hidden h-screen shrink-0 flex-col justify-center border-r border-line/70 bg-surface/72 backdrop-blur-xl transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:flex',
+          'relative z-30 flex min-h-dvh w-full shrink-0 flex-col justify-center border-b border-line/70 bg-surface/72 backdrop-blur-xl transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:fixed lg:left-0 lg:top-0 lg:h-screen lg:min-h-0 lg:border-b-0 lg:border-r',
           widthClass,
         ].join(' ')}
       >
-        {/* Draggable edge hitbox */}
+        {/* Draggable edge hitbox (desktop only) */}
         <motion.div
           onPanEnd={(_, info) => {
             if (info.offset.x < -50 && !isCollapsed) onToggleCollapse(true);
             else if (info.offset.x > 50 && isCollapsed) onToggleCollapse(false);
           }}
-          className="absolute -right-2 top-0 z-40 h-full w-4 cursor-ew-resize"
+          className="absolute -right-2 top-0 z-40 hidden h-full w-4 cursor-ew-resize lg:block"
         />
 
-        {/* Drag / Click Handle (unbroken 1px chamfered outline, clean border highlight, no zoom) */}
+        {/* Drag / Click Handle (desktop only) */}
         <motion.button
           type="button"
           onClick={() => onToggleCollapse(!isCollapsed)}
@@ -467,7 +457,7 @@ export function AuthSidebar({
             else if (info.offset.x > 20 && isCollapsed) onToggleCollapse(false);
           }}
           aria-label={isCollapsed ? 'Expand sign-in panel' : 'Collapse sign-in panel'}
-          className="group clip-chamfer-sm absolute -right-4 top-1/2 z-50 h-16 w-8 -translate-y-1/2 cursor-pointer bg-line p-px transition-colors duration-200 hover:bg-primary active:cursor-grabbing"
+          className="group clip-chamfer-sm absolute -right-4 top-1/2 z-50 hidden h-16 w-8 -translate-y-1/2 cursor-pointer bg-line p-px transition-colors duration-200 hover:bg-primary active:cursor-grabbing lg:flex"
         >
           <span className="clip-chamfer-sm relative flex h-full w-full flex-col items-center justify-center gap-1 overflow-hidden bg-surface-2 text-muted transition-colors duration-200 group-hover:bg-surface group-hover:text-primary-text">
             <span
@@ -486,54 +476,31 @@ export function AuthSidebar({
           </span>
         </motion.button>
 
-        {/* Scrollable Content Mask (smooth opacity fade without sudden visibility snap) */}
-        <div className="no-scrollbar absolute inset-0 overflow-y-auto overflow-x-hidden">
+        {/* Content Mask: glitch-in on open, clean normal fade on close (desktop); always visible on mobile */}
+        <div className="no-scrollbar relative flex-1 overflow-y-auto overflow-x-hidden lg:absolute lg:inset-0">
           <div
             aria-hidden={isCollapsed}
+            style={!isCollapsed ? { animationDelay: '110ms' } : undefined}
             className={[
-              'flex min-h-full w-[clamp(360px,30vw,440px)] flex-col justify-center px-7 py-6 transition-opacity duration-300',
-              isCollapsed ? 'pointer-events-none opacity-0' : 'opacity-100 delay-150',
+              'flex min-h-full w-full flex-col justify-center px-6 py-10 transition-opacity duration-200 lg:w-[clamp(360px,30vw,440px)] lg:px-7 lg:py-6',
+              isCollapsed
+                ? 'lg:pointer-events-none lg:opacity-0'
+                : 'opacity-100 lg:animate-glitch-in',
             ].join(' ')}
           >
             {formBody}
+
+            {/* Mobile scroll-down cue to reveal the landing page below */}
+            <a
+              href="#hero"
+              className="mt-8 inline-flex items-center justify-center gap-1.5 font-hud text-xs font-semibold uppercase tracking-[0.14em] text-dim transition-colors hover:text-accent-text lg:hidden"
+            >
+              <span>Scroll to explore Singularity</span>
+              <ChevronRight className="h-3.5 w-3.5 rotate-90" aria-hidden="true" />
+            </a>
           </div>
         </div>
       </aside>
-
-      {/* Mobile Slide-Over Drawer (keeps mobile Hero 100% unobstructed on first visit) */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <div className="fixed inset-0 z-50 lg:hidden">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={onCloseMobile}
-              className="absolute inset-0 bg-bg/80"
-            />
-            <motion.aside
-              initial={{ x: '-100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '-100%' }}
-              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="no-scrollbar relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-r border-line/70 bg-surface/82 px-6 py-8 backdrop-blur-xl"
-            >
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.95 }}
-                onClick={onCloseMobile}
-                aria-label="Close sign-in panel"
-                className="group clip-chamfer-sm absolute right-4 top-4 h-10 w-10 cursor-pointer bg-line p-px transition-colors hover:bg-primary"
-              >
-                <span className="clip-chamfer-sm relative flex h-full w-full items-center justify-center overflow-hidden bg-surface-2 text-muted transition-colors group-hover:text-text">
-                  <X className="h-4 w-4" />
-                </span>
-              </motion.button>
-              <div className="my-auto pt-4">{formBody}</div>
-            </motion.aside>
-          </div>
-        )}
-      </AnimatePresence>
     </>
   );
 }
