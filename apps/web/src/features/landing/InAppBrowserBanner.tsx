@@ -21,7 +21,7 @@ export function InAppBrowserBanner({ forceVisible = false }: InAppBrowserBannerP
       role="status"
       className="border-b border-line bg-surface-2 px-4 py-2.5 text-xs text-muted sm:text-sm"
     >
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+      <div className="flex w-full items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <ExternalLink className="h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
           <span>

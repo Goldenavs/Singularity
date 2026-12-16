@@ -1,6 +1,6 @@
 import { APP_NAME } from '@singularity/shared';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
-import { ArrowDown, ArrowRight, Compass, Sparkles } from 'lucide-react';
+import { ArrowDown, ArrowRight, Compass } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { SingularityEmblem } from '@/components/game/SingularityEmblem';
@@ -63,15 +63,15 @@ export function LandingPage() {
         <LandingNavbar
           sidebarCollapsed={sidebarCollapsed}
           onOpenAuth={() => setMobileAuthOpen(true)}
-          onStartDiagnostic={handleStartDiagnostic}
+          onNavigateSection={() => setDiagnosticActive(false)}
         />
 
         {/* SECTION 1: HERO (INSTAPLAY FIRST) */}
         <section
           id="hero"
-          className="relative flex min-h-[calc(100dvh-57px)] flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-12 sm:px-6"
+          className="relative flex min-h-[calc(100dvh-72px)] flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-12 sm:px-6 lg:px-8"
         >
-          <div className="relative z-10 flex w-full max-w-2xl flex-col items-center text-center">
+          <div className="relative z-10 flex w-full flex-col items-center text-center">
             {diagnosticActive ? (
               <DiagnosticRunner onExit={() => setDiagnosticActive(false)} />
             ) : (
@@ -94,17 +94,9 @@ export function LandingPage() {
                   <SingularityEmblem size="xl" showTicks />
                 </motion.div>
 
-                {/* Unbroken chamfered season badge */}
-                <motion.div variants={heroItem} className="clip-chamfer-sm mt-7 bg-accent/65 p-px">
-                  <span className="clip-chamfer-sm inline-flex items-center gap-1.5 bg-surface px-3.5 py-1 font-hud text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-text">
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    Philippine CELE · 2027 Season
-                  </span>
-                </motion.div>
-
                 <motion.h1
                   variants={heroItem}
-                  className="mt-4 font-display text-3xl font-extrabold uppercase tracking-[0.08em] text-text sm:text-5xl"
+                  className="mt-7 font-display text-3xl font-extrabold uppercase tracking-[0.08em] text-text sm:text-5xl"
                 >
                   {APP_NAME}
                 </motion.h1>
@@ -179,8 +171,8 @@ export function LandingPage() {
         <LandingSections onStartDiagnostic={handleStartDiagnostic} />
 
         {/* FOOTER */}
-        <footer className="border-t border-line/70 bg-surface px-4 py-6 text-xs text-dim sm:px-6">
-          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 sm:flex-row">
+        <footer className="border-t border-line/70 bg-surface/85 px-4 py-6 text-xs text-dim backdrop-blur-md sm:px-6 lg:px-8">
+          <div className="flex w-full flex-col items-center justify-between gap-3 sm:flex-row">
             <span>Independent study software · Not affiliated with or endorsed by the PRC.</span>
             <Link
               to="/legal"

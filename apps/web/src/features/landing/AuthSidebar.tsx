@@ -142,14 +142,9 @@ export function AuthSidebar({
       {/* Emblem + brand header */}
       <motion.div variants={itemVariants} className="mb-5 flex items-center gap-3">
         <SingularityEmblem size="md" />
-        <div>
-          <p className="font-display text-base font-extrabold uppercase tracking-[0.1em] text-text">
-            {APP_NAME}
-          </p>
-          <p className="font-hud text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-text">
-            CELE Command Deck
-          </p>
-        </div>
+        <p className="font-display text-base font-extrabold uppercase tracking-[0.1em] text-text">
+          {APP_NAME}
+        </p>
       </motion.div>
 
       <motion.div variants={itemVariants} className="mb-5">
@@ -491,12 +486,13 @@ export function AuthSidebar({
           </span>
         </motion.button>
 
-        {/* Scrollable Content Mask (fixed inner width prevents text reflow jitter during glide) */}
+        {/* Scrollable Content Mask (smooth opacity fade without sudden visibility snap) */}
         <div className="no-scrollbar absolute inset-0 overflow-y-auto overflow-x-hidden">
           <div
+            aria-hidden={isCollapsed}
             className={[
               'flex min-h-full w-[clamp(360px,30vw,440px)] flex-col justify-center px-7 py-6 transition-opacity duration-300',
-              isCollapsed ? 'pointer-events-none invisible opacity-0' : 'visible opacity-100',
+              isCollapsed ? 'pointer-events-none opacity-0' : 'opacity-100 delay-150',
             ].join(' ')}
           >
             {formBody}

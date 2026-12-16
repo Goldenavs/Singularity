@@ -146,32 +146,38 @@
   animation: singularity-hover-glitch 0.28s steps(2, end) 1;
 }
 
-/* Staggered per-letter glitch wave (base color -> accent color) */
-@keyframes singularity-letter-glitch {
-  0% {
-    transform: translate(0, 0);
-    text-shadow: none;
-  }
-  28% {
-    transform: translate(-1.5px, -1px);
-    text-shadow:
-      2px 0 var(--primary),
-      -2px 0 var(--accent);
-  }
-  58% {
-    transform: translate(1.5px, 0.5px);
-    text-shadow:
-      -1.5px 0 var(--primary),
-      1.5px 0 var(--accent);
-  }
+/* Smooth animated purple <-> orange color flow for navbar hover & active states */
+@keyframes singularity-energy-text {
+  0%,
   100% {
-    transform: translate(0, 0);
-    text-shadow: none;
+    color: var(--accent-text);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  50% {
+    color: var(--primary-text);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--primary) 35%, transparent);
   }
 }
 
-.glitch-letter-active {
-  animation: singularity-letter-glitch 0.32s steps(2, end) 1 both;
+@keyframes singularity-energy-bar {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.nav-energy-active,
+.nav-energy-link:hover {
+  animation: singularity-energy-text 2.2s ease-in-out infinite;
+}
+
+.nav-energy-bar {
+  background: linear-gradient(90deg, var(--accent), var(--primary), var(--accent));
+  background-size: 200% 100%;
+  animation: singularity-energy-bar 2.4s ease-in-out infinite;
 }
 
 /* Scroll-triggered 3-tier glitch reveal hierarchy */

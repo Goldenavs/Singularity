@@ -1,8 +1,7 @@
 import { APP_NAME } from '@singularity/shared';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { LogIn, Menu, Moon, Play, Sun, X } from 'lucide-react';
+import { LogIn, Menu, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { useTheme } from '@/app/providers';
 import { SingularityEmblem } from '@/components/game/SingularityEmblem';
 import { Button } from '@/components/ui/Button';
 
@@ -15,72 +14,17 @@ const NAV_LINKS = [
 
 const SCROLL_SPY_SECTIONS = ['hero', 'mission', 'modes', 'engine', 'ranks'] as const;
 
-function StaggeredGlitchLabel({
-  text,
-  active,
-  baseColorClass = 'text-muted',
-  accentColorClass = 'text-accent-text',
-  className = '',
-}: {
-  text: string;
-  active: boolean;
-  baseColorClass?: string;
-  accentColorClass?: string;
-  className?: string;
-}) {
-  const prefersReducedMotion = useReducedMotion();
-  const [hoverTick, setHoverTick] = useState(0);
-  const [hovered, setHovered] = useState(false);
-
-  const isHighlighted = active || hovered;
-
-  return (
-    <span
-      onMouseEnter={() => {
-        setHovered(true);
-        if (!prefersReducedMotion) setHoverTick((n) => n + 1);
-      }}
-      onMouseLeave={() => setHovered(false)}
-      className={['inline-flex items-center whitespace-pre', className].join(' ')}
-    >
-      {text.split('').map((char, idx) => (
-        <span
-          key={`${idx}-${hoverTick}`}
-          style={
-            !prefersReducedMotion && (hovered || active)
-              ? {
-                  animationDelay: `${idx * 28}ms`,
-                  transitionDelay: `${idx * 22}ms`,
-                }
-              : { transitionDelay: `${idx * 12}ms` }
-          }
-          className={[
-            'inline-block transition-colors duration-200',
-            isHighlighted ? accentColorClass : baseColorClass,
-            !prefersReducedMotion && hoverTick > 0 && hovered && 'glitch-letter-active',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          {char === ' ' ? '\u00A0' : char}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 interface LandingNavbarProps {
   sidebarCollapsed: boolean;
   onOpenAuth: () => void;
-  onStartDiagnostic: () => void;
+  onNavigateSection: () => void;
 }
 
 export function LandingNavbar({
   sidebarCollapsed,
   onOpenAuth,
-  onStartDiagnostic,
+  onNavigateSection,
 }: LandingNavbarProps) {
-  const { theme, setTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
@@ -94,7 +38,7 @@ export function LandingNavbar({
         const element = document.getElementById(id);
         if (element) {
           const rect = element.getBoundingClientRect();
-          if (rect.top < window.innerHeight * 0.4) {
+          if (rect.top < window.innerHeight * 0.42) {
             setActiveSection(id);
             break;
           }
@@ -110,26 +54,25 @@ export function LandingNavbar({
   const scrollTo = (id: string) => {
     setIsMobileMenuOpen(false);
     setActiveSection(id);
+    onNavigateSection();
     isScrollingRef.current = true;
 
-    const element = document.getElementById(id);
-    if (element) {
-      if (!prefersReducedMotion && window.matchMedia?.('(pointer: fine)').matches) {
-        window.dispatchEvent(new CustomEvent('singularity:scrollto', { detail: { id } }));
+    window.requestAnimationFrame(() => {
+      const element = document.getElementById(id);
+      if (element) {
+        if (!prefersReducedMotion && window.matchMedia?.('(pointer: fine)').matches) {
+          window.dispatchEvent(new CustomEvent('singularity:scrollto', { detail: { id } }));
+        } else {
+          const top = element.getBoundingClientRect().top + window.scrollY - 84;
+          window.scrollTo({ top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
+        window.setTimeout(() => {
+          isScrollingRef.current = false;
+        }, 750);
       } else {
-        const top = element.getBoundingClientRect().top + window.scrollY - 88;
-        window.scrollTo({ top, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-      }
-      window.setTimeout(() => {
         isScrollingRef.current = false;
-      }, 750);
-    } else {
-      isScrollingRef.current = false;
-    }
-  };
-
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
+      }
+    });
   };
 
   return (
@@ -139,131 +82,79 @@ export function LandingNavbar({
         initial={prefersReducedMotion ? { y: 0 } : { y: -90, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ type: 'spring', stiffness: 220, damping: 26 }}
-        className="mx-auto flex w-full max-w-5xl flex-col items-center px-3 py-3 sm:px-6 sm:py-4"
+        className="flex w-full flex-col items-center px-3 py-3 sm:px-5 sm:py-4"
       >
         <div className="pointer-events-none relative w-full">
           {/* Floating Chamfered Frosted Glass HUD Bar */}
           <div className="clip-chamfer-sm pointer-events-auto w-full bg-line/80 p-px shadow-lg shadow-black/20 transition-colors duration-300 hover:bg-accent/60">
-            <div className="clip-chamfer-sm flex w-full items-center justify-between gap-3 bg-surface/75 px-4 py-2 backdrop-blur-xl sm:px-6 sm:py-2.5">
-              {/* Brand Button (staggered glitch hover, scrolls to Hero) */}
+            <div className="clip-chamfer-sm flex w-full items-center justify-between gap-3 bg-surface/75 px-4 py-2.5 backdrop-blur-xl sm:px-6 lg:justify-evenly lg:py-3">
+              {/* Brand / Overview button */}
               <button
                 type="button"
                 onClick={() => scrollTo('hero')}
                 className={[
-                  'flex shrink-0 cursor-pointer items-center gap-2.5',
-                  !sidebarCollapsed && 'lg:pointer-events-none lg:invisible',
+                  'nav-energy-link relative flex shrink-0 cursor-pointer items-center gap-2.5 py-1 font-display text-sm font-extrabold uppercase tracking-[0.1em] transition-colors sm:text-base',
+                  activeSection === 'hero' ? 'nav-energy-active' : 'text-text',
+                  !sidebarCollapsed && 'lg:hidden',
                 ]
                   .filter(Boolean)
                   .join(' ')}
               >
                 <SingularityEmblem size="sm" />
-                <StaggeredGlitchLabel
-                  text={APP_NAME.toUpperCase()}
-                  active={activeSection === 'hero'}
-                  baseColorClass="text-text"
-                  accentColorClass="text-primary-text"
-                  className="font-display text-xs font-extrabold tracking-[0.1em] sm:text-sm"
-                />
+                <span>{APP_NAME}</span>
+                {activeSection === 'hero' && (
+                  <motion.span
+                    layoutId="landing-nav-indicator"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="nav-energy-bar absolute -bottom-1 left-0 right-0 h-[2px]"
+                  />
+                )}
               </button>
 
-              {/* Desktop Section Links with Staggered Per-Letter Glitch */}
-              <div className="hidden items-center gap-7 lg:flex">
-                {NAV_LINKS.map((link) => (
-                  <button
-                    key={link.id}
-                    type="button"
-                    onClick={() => scrollTo(link.id)}
-                    className="cursor-pointer py-1 font-display text-[11px] font-bold uppercase tracking-[0.14em]"
-                  >
-                    <StaggeredGlitchLabel
-                      text={link.label}
-                      active={activeSection === link.id}
-                      baseColorClass="text-muted"
-                      accentColorClass="text-accent-text"
-                    />
-                  </button>
-                ))}
+              {/* Equally spaced desktop section links with animated purple <-> orange hover + active indicator */}
+              <div className="hidden lg:contents">
+                {NAV_LINKS.map((link) => {
+                  const isActive = activeSection === link.id;
+                  return (
+                    <button
+                      key={link.id}
+                      type="button"
+                      onClick={() => scrollTo(link.id)}
+                      className={[
+                        'nav-energy-link relative cursor-pointer px-2 py-1 font-display text-xs font-bold uppercase tracking-[0.14em] transition-colors xl:text-sm',
+                        isActive ? 'nav-energy-active' : 'text-muted',
+                      ].join(' ')}
+                    >
+                      <span>{link.label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="landing-nav-indicator"
+                          transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                          className="nav-energy-bar absolute -bottom-1 left-0 right-0 h-[2px]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Right Controls: Theme Toggle, Mobile Auth, Instaplay, Mobile Menu */}
-              <div className="flex shrink-0 items-center gap-2">
-                <motion.button
-                  type="button"
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                  onClick={toggleTheme}
-                  aria-label="Toggle color theme"
-                  className="group clip-chamfer-sm flex h-9 w-9 cursor-pointer items-center justify-center bg-line p-px transition-colors duration-200 hover:bg-accent"
-                >
-                  <span className="clip-chamfer-sm relative flex h-full w-full items-center justify-center overflow-hidden bg-surface-2 text-muted transition-colors group-hover:bg-surface group-hover:text-accent-text">
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full bg-gradient-to-r from-transparent via-text/15 to-transparent opacity-0 group-hover:animate-shine-once"
-                    />
-                    <AnimatePresence mode="wait" initial={false}>
-                      {theme === 'light' ? (
-                        <motion.span
-                          key="moon"
-                          initial={
-                            prefersReducedMotion ? false : { rotate: -45, opacity: 0, scale: 0.7 }
-                          }
-                          animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                          exit={
-                            prefersReducedMotion
-                              ? undefined
-                              : { rotate: 45, opacity: 0, scale: 0.7 }
-                          }
-                          transition={{ duration: 0.16 }}
-                        >
-                          <Moon className="h-4 w-4" />
-                        </motion.span>
-                      ) : (
-                        <motion.span
-                          key="sun"
-                          initial={
-                            prefersReducedMotion ? false : { rotate: -45, opacity: 0, scale: 0.7 }
-                          }
-                          animate={{ rotate: 0, opacity: 1, scale: 1 }}
-                          exit={
-                            prefersReducedMotion
-                              ? undefined
-                              : { rotate: 45, opacity: 0, scale: 0.7 }
-                          }
-                          transition={{ duration: 0.16 }}
-                        >
-                          <Sun className="h-4 w-4" />
-                        </motion.span>
-                      )}
-                    </AnimatePresence>
-                  </span>
-                </motion.button>
-
+              {/* Mobile controls (Auth drawer + Menu dropdown) */}
+              <div className="flex shrink-0 items-center gap-2 lg:hidden">
                 <Button
                   variant="secondary"
                   size="sm"
                   onClick={onOpenAuth}
                   icon={<LogIn className="h-3.5 w-3.5" />}
-                  className="lg:hidden"
                 >
                   Log In
                 </Button>
 
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={onStartDiagnostic}
-                  icon={<Play className="h-3.5 w-3.5" />}
-                  className="hidden sm:inline-flex"
-                >
-                  Instaplay
-                </Button>
-
-                {/* Mobile Chamfered Menu Toggle */}
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen((prev) => !prev)}
                   aria-label="Toggle mobile menu"
                   aria-expanded={isMobileMenuOpen}
-                  className="group clip-chamfer-sm flex h-9 w-9 cursor-pointer items-center justify-center bg-line p-px transition-colors hover:bg-primary lg:hidden"
+                  className="group clip-chamfer-sm flex h-9 w-9 cursor-pointer items-center justify-center bg-line p-px transition-colors hover:bg-primary"
                 >
                   <span className="clip-chamfer-sm flex h-full w-full items-center justify-center bg-surface-2 text-muted transition-colors group-hover:text-primary-text">
                     {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
@@ -285,33 +176,22 @@ export function LandingNavbar({
               >
                 <div className="clip-chamfer-md bg-line/90 p-px shadow-2xl">
                   <div className="clip-chamfer-md flex flex-col gap-4 bg-surface/92 p-5 backdrop-blur-2xl">
-                    {NAV_LINKS.map((link) => (
-                      <button
-                        key={link.id}
-                        type="button"
-                        onClick={() => scrollTo(link.id)}
-                        className="cursor-pointer border-b border-line/50 pb-3.5 text-left font-display text-xs font-bold uppercase tracking-[0.14em] last:border-0 last:pb-0"
-                      >
-                        <StaggeredGlitchLabel
-                          text={link.label}
-                          active={activeSection === link.id}
-                          baseColorClass="text-muted"
-                          accentColorClass="text-accent-text"
-                        />
-                      </button>
-                    ))}
-                    <Button
-                      variant="primary"
-                      size="md"
-                      fullWidth
-                      onClick={() => {
-                        setIsMobileMenuOpen(false);
-                        onStartDiagnostic();
-                      }}
-                      icon={<Play className="h-4 w-4" />}
-                    >
-                      Start 5-Item Diagnostic
-                    </Button>
+                    {NAV_LINKS.map((link) => {
+                      const isActive = activeSection === link.id;
+                      return (
+                        <button
+                          key={link.id}
+                          type="button"
+                          onClick={() => scrollTo(link.id)}
+                          className={[
+                            'nav-energy-link cursor-pointer border-b border-line/50 pb-3.5 text-left font-display text-sm font-bold uppercase tracking-[0.14em] last:border-0 last:pb-0',
+                            isActive ? 'nav-energy-active' : 'text-muted',
+                          ].join(' ')}
+                        >
+                          {link.label}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               </motion.div>

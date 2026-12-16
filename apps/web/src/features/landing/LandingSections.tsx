@@ -82,7 +82,7 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-24 px-4 py-16 sm:px-6 sm:py-24">
+    <div className="w-full space-y-24 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
       {/* SECTION 2: THE MISSION / CONVERGENCE STORY */}
       <section id="mission" className="scroll-mt-20 space-y-8">
         <div className="max-w-2xl space-y-3">
