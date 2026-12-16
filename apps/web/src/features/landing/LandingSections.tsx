@@ -81,41 +81,41 @@ interface LandingSectionsProps {
 export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
   const prefersReducedMotion = useReducedMotion();
 
-  const reveal = {
-    initial: prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.2 },
-    transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] as const },
-  };
-
   return (
     <div className="mx-auto w-full max-w-5xl space-y-24 px-4 py-16 sm:px-6 sm:py-24">
       {/* SECTION 2: THE MISSION / CONVERGENCE STORY */}
-      <motion.section id="mission" {...reveal} className="scroll-mt-20 space-y-8">
+      <section id="mission" className="scroll-mt-20 space-y-8">
         <div className="max-w-2xl space-y-3">
-          <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
-            01 // The Problem &amp; Convergence
-          </p>
+          <GlitchText
+            as="p"
+            variant="subheading"
+            text="01 // The Problem & Convergence"
+            className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-accent-text"
+          />
           <GlitchText
             as="h2"
+            variant="heading"
             text="Passive reading fades under a 6-hour board clock."
             className="font-hud text-2xl font-bold text-text sm:text-4xl"
           />
-          <p className="text-base leading-relaxed text-muted">
+          <GlitchText as="p" variant="body" className="text-base leading-relaxed text-muted">
             Static review PDFs hide your blind spots until exam day. Singularity tracks your skill
             separately across <strong className="text-text">PSAD</strong>,{' '}
             <strong className="text-text">AMSTHC</strong>, and{' '}
             <strong className="text-text">HGE</strong> — turning every practice run into a live
             Projected Board Rating.
-          </p>
+          </GlitchText>
         </div>
 
         <HudCard grid reticles>
           <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 sm:flex-row sm:items-end">
             <div>
-              <p className="font-hud text-xs font-semibold uppercase tracking-[0.12em] text-dim">
-                Projected Board Rating Preview
-              </p>
+              <GlitchText
+                as="p"
+                variant="subheading"
+                text="Projected Board Rating Preview"
+                className="font-hud text-xs font-semibold uppercase tracking-[0.12em] text-dim"
+              />
               <div className="mt-1 flex items-baseline gap-3">
                 <span className="tabular-nums font-mono text-4xl font-bold text-text">68.70%</span>
                 <span className="clip-chamfer-sm bg-warning/20 px-2.5 py-0.5 font-hud text-[11px] font-semibold uppercase tracking-wider text-warning">
@@ -125,9 +125,12 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
             </div>
             <div className="flex items-center gap-2 text-xs text-warning">
               <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="font-hud font-semibold uppercase tracking-wider">
-                HGE approaching 50% floor
-              </span>
+              <GlitchText
+                as="span"
+                variant="subheading"
+                text="HGE approaching 50% floor"
+                className="font-hud font-semibold uppercase tracking-wider"
+              />
             </div>
           </div>
 
@@ -151,7 +154,6 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
                     </span>
                   </div>
                   <div className="relative h-2.5 w-full bg-surface-2">
-                    {/* 50% floor marker & 70% passing line */}
                     <span
                       aria-hidden="true"
                       className="absolute bottom-0 left-[50%] top-0 z-10 w-px bg-danger/70"
@@ -163,8 +165,8 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
                     <motion.div
                       initial={prefersReducedMotion ? { width: `${subj.score}%` } : { width: 0 }}
                       whileInView={{ width: `${subj.score}%` }}
-                      viewport={{ once: true }}
-                      transition={{ duration: 0.7, delay: idx * 0.12, ease: 'easeOut' }}
+                      viewport={{ once: false, amount: 0.4 }}
+                      transition={{ duration: 0.65, delay: idx * 0.1, ease: 'easeOut' }}
                       className={['h-full', isWarning ? 'bg-warning' : 'bg-primary'].join(' ')}
                     />
                   </div>
@@ -178,90 +180,103 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
             <span>Practice estimate · Not a PRC result</span>
           </div>
         </HudCard>
-      </motion.section>
+      </section>
 
       {/* SECTION 3: COMBAT MODES */}
-      <motion.section id="modes" {...reveal} className="scroll-mt-20 space-y-8">
+      <section id="modes" className="scroll-mt-20 space-y-8">
         <div className="max-w-2xl space-y-3">
-          <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-primary-text">
-            02 // Combat Modes
-          </p>
+          <GlitchText
+            as="p"
+            variant="subheading"
+            text="02 // Combat Modes"
+            className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-primary-text"
+          />
           <GlitchText
             as="h2"
+            variant="heading"
             text="Every study session has stakes and momentum."
             className="font-hud text-2xl font-bold text-text sm:text-4xl"
           />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          {MODES.map((mode, idx) => {
+          {MODES.map((mode) => {
             const Icon = mode.icon;
             return (
-              <motion.div
-                key={mode.title}
-                initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.35, delay: idx * 0.08 }}
-              >
-                <HudCard reticles interactive className="h-full">
-                  <div className="flex items-start justify-between gap-3">
-                    <span
-                      className={[
-                        'clip-chamfer-sm inline-flex h-10 w-10 items-center justify-center bg-surface-2',
-                        mode.accent === 'primary' ? 'text-primary-text' : 'text-accent-text',
-                      ].join(' ')}
-                    >
-                      <Icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
-                      {mode.tag}
-                    </span>
-                  </div>
-                  <h3 className="mt-4 font-hud text-lg font-bold text-text">{mode.title}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted">{mode.desc}</p>
-                </HudCard>
-              </motion.div>
+              <HudCard key={mode.title} reticles interactive className="h-full">
+                <div className="flex items-start justify-between gap-3">
+                  <span
+                    className={[
+                      'clip-chamfer-sm inline-flex h-10 w-10 items-center justify-center bg-surface-2',
+                      mode.accent === 'primary' ? 'text-primary-text' : 'text-accent-text',
+                    ].join(' ')}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-dim">
+                    {mode.tag}
+                  </span>
+                </div>
+                <GlitchText
+                  as="h3"
+                  variant="subheading"
+                  text={mode.title}
+                  className="mt-4 font-hud text-lg font-bold text-text"
+                />
+                <GlitchText
+                  as="p"
+                  variant="body"
+                  text={mode.desc}
+                  className="mt-1.5 text-sm leading-relaxed text-muted"
+                />
+              </HudCard>
             );
           })}
         </div>
-      </motion.section>
+      </section>
 
       {/* SECTION 4: DETERMINISTIC MATH ENGINE */}
-      <motion.section id="engine" {...reveal} className="scroll-mt-20">
+      <section id="engine" className="scroll-mt-20">
         <div className="grid items-center gap-8 lg:grid-cols-2">
           <div className="space-y-4">
-            <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-accent-text">
-              03 // Deterministic Math Engine
-            </p>
+            <GlitchText
+              as="p"
+              variant="subheading"
+              text="03 // Deterministic Math Engine"
+              className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-accent-text"
+            />
             <GlitchText
               as="h2"
+              variant="heading"
               text="Verified by SymPy. Never memorized by luck."
               className="font-hud text-2xl font-bold text-text sm:text-4xl"
             />
-            <p className="text-base leading-relaxed text-muted">
+            <GlitchText as="p" variant="body" className="text-base leading-relaxed text-muted">
               Parametric Python templates generate randomized realistic engineering inputs with one
               exact symbolic answer and three realistic error-model distractors — plus step-by-step{' '}
               <strong className="text-text">calculator keystroke walkthroughs</strong> matched to
               your model.
-            </p>
+            </GlitchText>
             <ul className="space-y-2 text-sm text-muted">
-              <li className="flex items-center gap-2">
+              <GlitchText as="li" variant="body" className="flex items-center gap-2">
                 <Target className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
-                Exact symbolic math with +/-1% numeric tolerance
-              </li>
-              <li className="flex items-center gap-2">
+                <span>Exact symbolic math with +/-1% numeric tolerance</span>
+              </GlitchText>
+              <GlitchText as="li" variant="body" className="flex items-center gap-2">
                 <Calculator className="h-4 w-4 shrink-0 text-accent-text" aria-hidden="true" />
-                Per-model keystrokes (fx-991ES PLUS, fx-570ES PLUS, fx-991EX)
-              </li>
+                <span>Per-model keystrokes (fx-991ES PLUS, fx-570ES PLUS, fx-991EX)</span>
+              </GlitchText>
             </ul>
           </div>
 
           <HudCard grid reticles accentBorder="accent">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-hud font-semibold uppercase tracking-[0.1em] text-accent-text">
-                Parametric Template · PSAD-01
-              </span>
+              <GlitchText
+                as="span"
+                variant="subheading"
+                text="Parametric Template · PSAD-01"
+                className="font-hud font-semibold uppercase tracking-[0.1em] text-accent-text"
+              />
               <span className="clip-chamfer-sm bg-success/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-success">
                 SYMPY VERIFIED
               </span>
@@ -275,9 +290,12 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
             </div>
 
             <div className="mt-4">
-              <p className="mb-2 font-hud text-[11px] font-semibold uppercase tracking-[0.12em] text-dim">
-                Calculator Sequence · fx-991EX
-              </p>
+              <GlitchText
+                as="p"
+                variant="subheading"
+                text="Calculator Sequence · fx-991EX"
+                className="mb-2 font-hud text-[11px] font-semibold uppercase tracking-[0.12em] text-dim"
+              />
               <div className="flex flex-wrap gap-1.5">
                 {CALCTECH_KEYS.map((key, idx) => (
                   <span
@@ -297,32 +315,35 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
             </div>
           </HudCard>
         </div>
-      </motion.section>
+      </section>
 
       {/* SECTION 5: ACCRETION HEAT RANK LADDER + FINAL CTA */}
-      <motion.section id="ranks" {...reveal} className="scroll-mt-20 space-y-8">
+      <section id="ranks" className="scroll-mt-20 space-y-8">
         <div className="max-w-2xl space-y-3">
-          <p className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-primary-text">
-            04 // Accretion Heat Scale
-          </p>
+          <GlitchText
+            as="p"
+            variant="subheading"
+            text="04 // Accretion Heat Scale"
+            className="font-hud text-xs font-semibold uppercase tracking-[0.16em] text-primary-text"
+          />
           <GlitchText
             as="h2"
+            variant="heading"
             text="Climb from cold dust to Singularity."
             className="font-hud text-2xl font-bold text-text sm:text-4xl"
           />
-          <p className="text-base text-muted">
-            Guess-adjusted Elo rewards genuine mastery, not random guessing or pay-to-win grinding.
-          </p>
+          <GlitchText
+            as="p"
+            variant="body"
+            text="Guess-adjusted Elo rewards genuine mastery, not random guessing or pay-to-win grinding."
+            className="text-base text-muted"
+          />
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {RANK_TIERS.map((tier, idx) => (
-            <motion.div
+          {RANK_TIERS.map((tier) => (
+            <div
               key={tier.name}
-              initial={prefersReducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.3, delay: idx * 0.04 }}
               className="group clip-chamfer-sm bg-line p-px transition-colors duration-200 hover:bg-primary"
             >
               <div className="clip-chamfer-sm relative flex h-full flex-col justify-between overflow-hidden bg-surface p-3.5">
@@ -344,14 +365,22 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
                   <Flame className="h-3.5 w-3.5 text-dim" aria-hidden="true" />
                 </div>
                 <div className="mt-4">
-                  <p className="font-display text-xs font-bold uppercase tracking-[0.06em] text-text">
-                    {tier.name}
-                  </p>
+                  <GlitchText
+                    as="p"
+                    variant="subheading"
+                    text={tier.name}
+                    className="font-display text-xs font-bold uppercase tracking-[0.06em] text-text"
+                  />
                   <p className="tabular-nums mt-0.5 font-mono text-[11px] text-muted">{tier.elo}</p>
-                  <p className="mt-1 text-[11px] text-dim">{tier.note}</p>
+                  <GlitchText
+                    as="p"
+                    variant="body"
+                    text={tier.note}
+                    className="mt-1 text-[11px] text-dim"
+                  />
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
@@ -359,17 +388,24 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
         <HudCard grid reticles accentBorder="primary">
           <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
             <div>
-              <p className="font-hud text-xs font-semibold uppercase tracking-[0.14em] text-primary-text">
-                Ready in 5 seconds
-              </p>
+              <GlitchText
+                as="p"
+                variant="subheading"
+                text="Ready in 5 seconds"
+                className="font-hud text-xs font-semibold uppercase tracking-[0.14em] text-primary-text"
+              />
               <GlitchText
                 as="h3"
+                variant="heading"
                 text="Find your starting Elo right now."
                 className="mt-1 font-display text-xl font-extrabold uppercase tracking-[0.06em] text-text sm:text-2xl"
               />
-              <p className="mt-1 text-sm text-muted">
-                Five real CELE items. Zero sign-up required to start.
-              </p>
+              <GlitchText
+                as="p"
+                variant="body"
+                text="Five real CELE items. Zero sign-up required to start."
+                className="mt-1 text-sm text-muted"
+              />
             </div>
             <Button
               variant="primary"
@@ -381,7 +417,7 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
             </Button>
           </div>
         </HudCard>
-      </motion.section>
+      </section>
     </div>
   );
 }

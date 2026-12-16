@@ -5,7 +5,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     scrollbar-width: thin;
     scrollbar-color: var(--line) var(--bg);
   }
@@ -114,7 +113,7 @@
   animation: singularity-shine 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
-/* Scroll-triggered chromatic slice-glitch reveal for section headings */
+/* Scroll-triggered 3-tier glitch reveal hierarchy */
 .glitch-reveal {
   position: relative;
   display: inline-block;
@@ -129,14 +128,71 @@
   opacity: 0;
 }
 
-.glitch-reveal[data-active='true']::before {
+/* Tier 1 (heading): chromatic orange/violet slice-glitch */
+.glitch-reveal-heading[data-active='true']::before {
   color: var(--primary);
-  animation: singularity-glitch-orange 0.65s steps(2, end) forwards;
+  animation: singularity-glitch-orange 0.62s steps(2, end) forwards;
 }
 
-.glitch-reveal[data-active='true']::after {
+.glitch-reveal-heading[data-active='true']::after {
   color: var(--accent);
-  animation: singularity-glitch-violet 0.65s steps(2, end) forwards;
+  animation: singularity-glitch-violet 0.62s steps(2, end) forwards;
+}
+
+/* Tier 2 (subheading): crisp micro-telemetry flicker + tiny horizontal snap */
+@keyframes singularity-subglitch {
+  0% {
+    opacity: 0;
+    transform: translateX(-4px);
+    text-shadow: 2px 0 var(--accent);
+  }
+  30% {
+    opacity: 0.9;
+    transform: translateX(2px);
+    text-shadow: -1.5px 0 var(--primary);
+  }
+  55% {
+    opacity: 0.65;
+    transform: translateX(-1px);
+    text-shadow: 1px 0 var(--accent);
+  }
+  80% {
+    opacity: 1;
+    transform: translateX(0);
+    text-shadow: none;
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    text-shadow: none;
+  }
+}
+
+.glitch-reveal-subheading[data-active='true'] {
+  animation: singularity-subglitch 0.42s steps(2, end) forwards;
+}
+
+/* Tier 3 (body): calm, eye-friendly signal-lock settle (no harsh RGB split) */
+@keyframes singularity-body-lock {
+  0% {
+    opacity: 0;
+    transform: translateY(5px);
+    filter: blur(1.5px);
+  }
+  45% {
+    opacity: 0.85;
+    transform: translateY(1px);
+    filter: blur(0.4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.glitch-reveal-body[data-active='true'] {
+  animation: singularity-body-lock 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Splash screen starfield + chromatic slice-glitch (theme-aware) */
@@ -304,10 +360,20 @@
   .glitch-word::after,
   .glitch-reveal::before,
   .glitch-reveal::after,
+  .glitch-reveal-subheading,
+  .glitch-reveal-body,
   .animate-shine-once,
   .animate-orbit-slow,
   .animate-orbit-reverse {
     animation: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .glitch-word::before,
+  .glitch-word::after,
+  .glitch-reveal::before,
+  .glitch-reveal::after {
     opacity: 0 !important;
   }
 }

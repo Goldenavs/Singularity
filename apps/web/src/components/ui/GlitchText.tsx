@@ -1,35 +1,62 @@
-import { motion, useInView, useReducedMotion } from 'framer-motion';
-import { useRef } from 'react';
+import { useInView, useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { cn } from '../game/cn';
 
+export type GlitchVariant = 'heading' | 'subheading' | 'body';
+
 interface GlitchTextProps {
-  text: string;
-  as?: 'h2' | 'h3' | 'p' | 'span';
+  /** Plain text string (required for heading slice-glitch pseudo-layers) or rich children for body. */
+  text?: string;
+  children?: ReactNode;
+  as?: 'h2' | 'h3' | 'p' | 'span' | 'li';
+  variant?: GlitchVariant;
   className?: string;
 }
 
-export function GlitchText({ text, as = 'h2', className }: GlitchTextProps) {
+const VARIANT_CLASS: Record<GlitchVariant, string> = {
+  heading: 'glitch-reveal glitch-reveal-heading',
+  subheading: 'glitch-reveal-subheading',
+  body: 'glitch-reveal-body',
+};
+
+export function GlitchText({
+  text,
+  children,
+  as = 'h2',
+  variant = 'heading',
+  className,
+}: GlitchTextProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const inView = useInView(ref, { once: true, amount: 0.35 });
+  const inView = useInView(ref, { once: false, amount: 0.2 });
   const prefersReducedMotion = useReducedMotion();
+  const [triggerCount, setTriggerCount] = useState(0);
+  const wasInViewRef = useRef(false);
+
+  useEffect(() => {
+    if (inView && !wasInViewRef.current) {
+      setTriggerCount((n) => n + 1);
+    }
+    wasInViewRef.current = inView;
+  }, [inView]);
 
   const Tag = as;
+  const content = children ?? text;
+  const isActive = inView && !prefersReducedMotion;
 
   return (
-    <div ref={ref} className="inline-block">
-      <motion.div
-        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: -6 }}
-        animate={inView ? { opacity: 1, x: 0 } : undefined}
-        transition={{ duration: 0.28, ease: 'easeOut' }}
+    <div ref={ref} className={as === 'span' ? 'inline-block' : 'block'}>
+      <Tag
+        key={triggerCount}
+        data-text={variant === 'heading' ? (text ?? '') : undefined}
+        data-active={isActive ? 'true' : 'false'}
+        className={cn(
+          VARIANT_CLASS[variant],
+          !inView && !prefersReducedMotion && 'opacity-0',
+          className,
+        )}
       >
-        <Tag
-          data-text={text}
-          data-active={inView && !prefersReducedMotion ? 'true' : 'false'}
-          className={cn('glitch-reveal', className)}
-        >
-          {text}
-        </Tag>
-      </motion.div>
+        {content}
+      </Tag>
     </div>
   );
 }

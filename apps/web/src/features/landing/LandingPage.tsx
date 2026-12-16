@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { SingularityEmblem } from '@/components/game/SingularityEmblem';
 import { Button } from '@/components/ui/Button';
+import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { AuthSidebar } from './AuthSidebar';
 import { DiagnosticRunner } from './DiagnosticRunner';
 import { ExamCountdown } from './ExamCountdown';
@@ -31,6 +32,7 @@ const heroItem: Variants = {
 };
 
 export function LandingPage() {
+  useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileAuthOpen, setMobileAuthOpen] = useState(false);
