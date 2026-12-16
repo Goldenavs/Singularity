@@ -15,8 +15,8 @@ const CHOICE_LETTERS = ['A', 'B', 'C', 'D'] as const;
 const BOSS_MAX_HP = 900;
 const BASE_DAMAGE = 300;
 const TOTAL_STRIKES_NEEDED = 3;
-const INTRO_DELAY_MS = 2200;
-const INVASION_DURATION_MS = 1250;
+const INTRO_DELAY_MS = 4500;
+const INVASION_DURATION_MS = 2600;
 const ANSWER_HINT_DELAY_MS = 2200;
 
 interface DamageFloat {

@@ -22,10 +22,18 @@ export function LandingNavbar({ sidebarCollapsed, onNavigateSection }: LandingNa
   const prefersReducedMotion = useReducedMotion();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('mission');
+  const [visible, setVisible] = useState(false);
   const isScrollingRef = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => {
+      const heroEl = document.getElementById('hero');
+      if (heroEl) {
+        const shouldShow = heroEl.getBoundingClientRect().bottom <= 140;
+        setVisible(shouldShow);
+        if (!shouldShow) setIsMobileMenuOpen(false);
+      }
+
       if (isScrollingRef.current) return;
 
       for (const id of [...SCROLL_SPY_SECTIONS].reverse()) {
@@ -69,18 +77,41 @@ export function LandingNavbar({ sidebarCollapsed, onNavigateSection }: LandingNa
     });
   };
 
+  const leftOffsetClass = sidebarCollapsed ? 'lg:left-[44px]' : 'lg:left-[clamp(360px,30vw,440px)]';
+
+  const leftOffsetClass = sidebarCollapsed
+    ? 'lg:left-[44px]'
+    : 'lg:left-[clamp(360px,30vw,440px)]';
+
   return (
-    <div className="pointer-events-none sticky top-0 z-40 w-full">
+    <div
+      aria-hidden={!visible}
+      className={[
+        'pointer-events-none fixed left-0 right-0 top-0 z-40 transition-[left] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)]',
+        leftOffsetClass,
+      ].join(' ')}
+    >
       <motion.nav
         aria-label="Landing navigation"
-        initial={prefersReducedMotion ? { y: 0 } : { y: -90, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ type: 'spring', stiffness: 220, damping: 26 }}
+        initial={false}
+        animate={{
+          y: visible ? 0 : -110,
+          opacity: visible ? 1 : 0,
+        }}
+        transition={{
+          duration: prefersReducedMotion ? 0.15 : 0.36,
+          ease: [0.22, 1, 0.36, 1],
+        }}
         className="flex w-full flex-col items-center px-3 py-3 sm:px-5 sm:py-4"
       >
         <div className="pointer-events-none relative w-full">
           {/* Floating Chamfered Frosted Glass HUD Bar */}
-          <div className="clip-chamfer-sm pointer-events-auto w-full bg-line/80 p-px shadow-lg shadow-black/20">
+          <div
+            className={[
+              'clip-chamfer-sm w-full bg-line/80 p-px shadow-lg shadow-black/20',
+              visible ? 'pointer-events-auto' : 'pointer-events-none',
+            ].join(' ')}
+          >
             <div className="clip-chamfer-sm flex w-full items-center justify-between gap-3 bg-surface/75 px-4 py-2.5 backdrop-blur-xl sm:px-6 lg:justify-evenly lg:py-3">
               {/* Brand button: emblem always stays visible; word smoothly slides away when desktop sidebar is open */}
               <button
