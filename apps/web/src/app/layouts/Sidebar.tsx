@@ -37,7 +37,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
-  const widthClass = isCollapsed ? 'lg:w-[76px]' : 'lg:w-[260px]';
+  const widthClass = isCollapsed ? 'lg:w-[88px]' : 'lg:w-[260px]';
+  const railPaddingClass = isCollapsed ? 'pl-3 pr-6' : 'px-3';
 
   return (
     <>
@@ -59,7 +60,7 @@ export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
           className="absolute -right-2 top-0 z-40 h-full w-4 cursor-ew-resize"
         />
 
-        {/* Unbroken Chamfered Pull Tab mounted cleanly OUTSIDE the right edge (0px overlap with rail icons) */}
+        {/* Unbroken Chamfered Pull Handle straddling the right edge (matches AuthSidebar) */}
         <motion.button
           type="button"
           onClick={() => onToggleCollapse(!isCollapsed)}
@@ -71,27 +72,29 @@ export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
             else if (info.offset.x > 20 && isCollapsed) onToggleCollapse(false);
           }}
           aria-label={isCollapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
-          className="group clip-chamfer-sm absolute left-full top-1/2 z-50 -ml-px flex h-14 w-6 -translate-y-1/2 cursor-pointer items-center justify-center bg-line p-px transition-colors hover:bg-primary active:cursor-grabbing"
+          className="group clip-chamfer-sm absolute -right-4 top-1/2 z-50 flex h-16 w-8 -translate-y-1/2 cursor-pointer items-center justify-center bg-line p-px transition-colors hover:bg-primary active:cursor-grabbing"
         >
           <span className="clip-chamfer-sm flex h-full w-full flex-col items-center justify-center gap-1 bg-surface text-muted transition-colors group-hover:bg-surface-2 group-hover:text-primary-text">
-            <span className="h-0.5 w-0.5 rounded-full bg-current opacity-50" />
+            <span className="h-1 w-1 rounded-full bg-current opacity-50" />
             {isCollapsed ? (
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-4 w-4" />
             ) : (
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-4 w-4" />
             )}
-            <span className="h-0.5 w-0.5 rounded-full bg-current opacity-50" />
+            <span className="h-1 w-1 rounded-full bg-current opacity-50" />
           </span>
         </motion.button>
 
         {/* Top Brand Row */}
-        <div className="flex h-18 shrink-0 items-center border-b border-line/60 px-4">
+        <div
+          className={`flex h-18 shrink-0 items-center border-b border-line/60 transition-[padding] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${railPaddingClass}`}
+        >
           <NavLink
             to="/"
             className="group flex w-full items-center gap-3 overflow-hidden"
             title={APP_NAME}
           >
-            <div className="flex w-11 shrink-0 items-center justify-center">
+            <div className="flex w-13 shrink-0 items-center justify-center">
               <SingularityEmblem size="sm" />
             </div>
             <div
@@ -112,7 +115,9 @@ export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
         </div>
 
         {/* Active Quest & Player Telemetry Strip (fixed height + nowrap so collapsing never stretches vertically) */}
-        <div className="shrink-0 border-b border-line/60 px-3 py-3">
+        <div
+          className={`shrink-0 border-b border-line/60 py-3 transition-[padding] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${railPaddingClass}`}
+        >
           <NavLink
             to="/quests"
             title="Switch Quest (CELE)"
@@ -155,7 +160,7 @@ export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
         {/* Primary Navigation Links */}
         <nav
           aria-label="Sidebar navigation"
-          className="no-scrollbar flex flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden px-3 py-4"
+          className={`no-scrollbar flex flex-1 flex-col gap-1.5 overflow-y-auto overflow-x-hidden py-4 transition-[padding] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${railPaddingClass}`}
         >
           {PRIMARY_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -227,7 +232,9 @@ export function Sidebar({ isCollapsed, onToggleCollapse }: SidebarProps) {
         </nav>
 
         {/* Bottom Utility Links (Profile & Settings) */}
-        <div className="shrink-0 space-y-1.5 border-t border-line/60 px-3 py-3">
+        <div
+          className={`shrink-0 space-y-1.5 border-t border-line/60 py-3 transition-[padding] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${railPaddingClass}`}
+        >
           {UTILITY_ITEMS.map((item) => {
             const Icon = item.icon;
             return (
