@@ -327,9 +327,7 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
                                   ? 'bg-success'
                                   : showWrong
                                     ? 'bg-danger'
-                                    : isHinted
-                                      ? 'bg-gradient-to-r from-primary/85 via-accent/85 to-primary/85'
-                                      : 'bg-line hover:bg-accent';
+                                    : 'bg-line hover:bg-accent';
 
                                 return (
                                   <button
@@ -345,17 +343,12 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
                                       .filter(Boolean)
                                       .join(' ')}
                                   >
-                                    <span
-                                      className={[
-                                        'clip-chamfer-sm relative flex min-h-13 w-full items-center gap-3 overflow-hidden px-4 py-3 transition-colors duration-200 group-hover:bg-surface',
-                                        isHinted ? 'bg-surface' : 'bg-surface-2',
-                                      ].join(' ')}
-                                    >
-                                      {/* Subtle chromatic color wash when glitch-hinted */}
+                                    <span className="clip-chamfer-sm relative flex min-h-13 w-full items-center gap-3 overflow-hidden bg-surface-2 px-4 py-3 transition-colors duration-200 group-hover:bg-surface">
+                                      {/* Subtle chromatic color tint inside the container when glitch-hinted */}
                                       {isHinted && (
                                         <span
                                           aria-hidden="true"
-                                          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-primary/14 via-accent/12 to-primary/10"
+                                          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-primary/18 via-accent/14 to-primary/14"
                                         />
                                       )}
                                       <span
