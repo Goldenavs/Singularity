@@ -92,6 +92,13 @@ export function useSmoothScroll() {
       }
     };
 
+    const glideToElement = (el: Element) => {
+      currentY = window.scrollY;
+      const top = el.getBoundingClientRect().top + window.scrollY - 88;
+      targetY = clamp(top);
+      startLoop();
+    };
+
     // Smoothly glide on in-page anchor links (#hero, #mission, #modes, #engine, #ranks)
     const handleAnchorClick = (e: MouseEvent) => {
       const anchor = (e.target as HTMLElement | null)?.closest('a[href^="#"]');
@@ -102,20 +109,26 @@ export function useSmoothScroll() {
       if (!dest) return;
 
       e.preventDefault();
-      currentY = window.scrollY;
-      const top = dest.getBoundingClientRect().top + window.scrollY - 68;
-      targetY = clamp(top);
-      startLoop();
+      glideToElement(dest);
+    };
+
+    const handleCustomScrollTo = (e: Event) => {
+      const id = (e as CustomEvent<{ id?: string }>).detail?.id;
+      if (!id) return;
+      const dest = document.getElementById(id);
+      if (dest) glideToElement(dest);
     };
 
     window.addEventListener('wheel', handleWheel, { passive: false });
     window.addEventListener('scroll', handleNativeScroll, { passive: true });
     document.addEventListener('click', handleAnchorClick);
+    window.addEventListener('singularity:scrollto', handleCustomScrollTo);
 
     return () => {
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('scroll', handleNativeScroll);
       document.removeEventListener('click', handleAnchorClick);
+      window.removeEventListener('singularity:scrollto', handleCustomScrollTo);
       if (rafId) window.cancelAnimationFrame(rafId);
     };
   }, [prefersReducedMotion]);

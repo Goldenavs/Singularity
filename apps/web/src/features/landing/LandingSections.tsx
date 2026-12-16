@@ -221,7 +221,7 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
                   as="h3"
                   variant="subheading"
                   text={mode.title}
-                  className="mt-4 font-hud text-lg font-bold text-text"
+                  className="hover-glitch-once mt-4 font-hud text-lg font-bold text-text transition-colors group-hover/card:text-accent-text"
                 />
                 <GlitchText
                   as="p"
@@ -369,7 +369,7 @@ export function LandingSections({ onStartDiagnostic }: LandingSectionsProps) {
                     as="p"
                     variant="subheading"
                     text={tier.name}
-                    className="font-display text-xs font-bold uppercase tracking-[0.06em] text-text"
+                    className="hover-glitch-once font-display text-xs font-bold uppercase tracking-[0.06em] text-text transition-colors group-hover:text-primary-text"
                   />
                   <p className="tabular-nums mt-0.5 font-mono text-[11px] text-muted">{tier.elo}</p>
                   <GlitchText

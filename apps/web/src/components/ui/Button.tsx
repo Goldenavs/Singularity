@@ -41,7 +41,7 @@ function renderInner(
   children: ReactNode,
 ) {
   const content = (
-    <span className="relative z-10 inline-flex items-center justify-center gap-2 font-hud font-semibold uppercase tracking-[0.07em]">
+    <span className="hover-glitch-once relative z-10 inline-flex items-center justify-center gap-2 font-hud font-semibold uppercase tracking-[0.07em]">
       {icon && <span className="inline-flex">{icon}</span>}
       <span>{children}</span>
     </span>

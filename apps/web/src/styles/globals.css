@@ -113,6 +113,67 @@
   animation: singularity-shine 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
+/* One-shot crisp chromatic micro-glitch on button/component hover */
+@keyframes singularity-hover-glitch {
+  0% {
+    transform: translateX(0);
+    text-shadow: none;
+  }
+  22% {
+    transform: translateX(-2px);
+    text-shadow:
+      2px 0 var(--accent),
+      -2px 0 var(--primary);
+  }
+  48% {
+    transform: translateX(1.5px);
+    text-shadow:
+      -1.5px 0 var(--accent),
+      1.5px 0 var(--primary);
+  }
+  75% {
+    transform: translateX(-0.5px);
+    text-shadow: 1px 0 var(--accent);
+  }
+  100% {
+    transform: translateX(0);
+    text-shadow: none;
+  }
+}
+
+.group:hover .hover-glitch-once,
+.group\/card:hover .hover-glitch-once {
+  animation: singularity-hover-glitch 0.28s steps(2, end) 1;
+}
+
+/* Staggered per-letter glitch wave (base color -> accent color) */
+@keyframes singularity-letter-glitch {
+  0% {
+    transform: translate(0, 0);
+    text-shadow: none;
+  }
+  28% {
+    transform: translate(-1.5px, -1px);
+    text-shadow:
+      2px 0 var(--primary),
+      -2px 0 var(--accent);
+  }
+  58% {
+    transform: translate(1.5px, 0.5px);
+    text-shadow:
+      -1.5px 0 var(--primary),
+      1.5px 0 var(--accent);
+  }
+  100% {
+    transform: translate(0, 0);
+    text-shadow: none;
+  }
+}
+
+.glitch-letter-active {
+  animation: singularity-letter-glitch 0.32s steps(2, end) 1 both;
+}
+
 /* Scroll-triggered 3-tier glitch reveal hierarchy */
 .glitch-reveal {
   position: relative;
@@ -362,6 +423,8 @@
   .glitch-reveal::after,
   .glitch-reveal-subheading,
   .glitch-reveal-body,
+  .group:hover .hover-glitch-once,
+  .glitch-letter-active,
   .animate-shine-once,
   .animate-orbit-slow,
   .animate-orbit-reverse {
