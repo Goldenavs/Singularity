@@ -47,7 +47,7 @@ export function HorizonSentinel({
 
   const sentinelTransition =
     reaction === 'defeated'
-      ? { duration: 0.52, ease: [0.22, 1, 0.36, 1] as const }
+      ? { duration: 0.72, ease: [0.22, 1, 0.36, 1] as const }
       : reaction === 'hit'
         ? { duration: 0.36, ease: 'easeOut' as const }
         : reaction === 'miss'
@@ -55,7 +55,7 @@ export function HorizonSentinel({
           : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' as const };
 
   return (
-    <div className="relative flex h-48 w-48 items-center justify-center sm:h-56 sm:w-56">
+    <div className="relative flex aspect-square h-52 w-52 shrink-0 items-center justify-center sm:h-60 sm:w-60">
       <AnimatePresence mode="wait">
         {!isPortal ? (
           <motion.div
@@ -64,7 +64,7 @@ export function HorizonSentinel({
             exit={
               prefersReducedMotion
                 ? { opacity: 0 }
-                : { scale: 0.38, opacity: 0, rotate: 220, transition: { duration: 0.38 } }
+                : { scale: 0.35, opacity: 0, rotate: 220, transition: { duration: 0.55 } }
             }
             transition={sentinelTransition}
             className="relative flex h-full w-full items-center justify-center"
@@ -226,22 +226,22 @@ export function HorizonSentinel({
             onClick={onEnterPortal}
             aria-label="Enter the Singularity"
             initial={
-              prefersReducedMotion ? { opacity: 1 } : { scale: 0.42, opacity: 0, rotate: -140 }
+              prefersReducedMotion ? { opacity: 1 } : { scale: 0.32, opacity: 0, rotate: -140 }
             }
             animate={{ scale: 1, opacity: 1, rotate: 0 }}
             transition={{
-              duration: prefersReducedMotion ? 0.15 : 0.72,
+              duration: prefersReducedMotion ? 0.15 : 0.95,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="group relative flex h-52 w-52 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:h-64 sm:w-64"
+            className="group relative flex aspect-square h-52 w-52 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:h-60 sm:w-60"
           >
             {/* Expanding shockwave ring on portal ignition */}
             {!prefersReducedMotion && (
               <motion.span
                 aria-hidden="true"
-                initial={{ scale: 0.6, opacity: 0.85 }}
-                animate={{ scale: 1.65, opacity: 0 }}
-                transition={{ duration: 0.85, ease: 'easeOut' }}
+                initial={{ scale: 0.55, opacity: 0.85 }}
+                animate={{ scale: 1.75, opacity: 0 }}
+                transition={{ duration: 1.15, ease: 'easeOut' }}
                 className="pointer-events-none absolute inset-0 rounded-full border-2 border-primary"
               />
             )}
@@ -250,7 +250,7 @@ export function HorizonSentinel({
             <svg
               aria-hidden="true"
               viewBox="0 0 220 220"
-              className="animate-orbit-slow pointer-events-none absolute -inset-6 h-[calc(100%+3rem)] w-[calc(100%+3rem)] text-line"
+              className="animate-orbit-slow pointer-events-none absolute -inset-6 aspect-square h-[calc(100%+3rem)] w-[calc(100%+3rem)] text-line"
               fill="none"
             >
               <circle
@@ -265,13 +265,13 @@ export function HorizonSentinel({
               <circle cx="110" cy="212" r="3.2" fill="var(--accent)" />
             </svg>
 
-            {/* Accretion disk + event horizon core */}
+            {/* Accretion disk + event horizon core (strict 1:1 circle) */}
             <span
-              className="accretion-ring animate-orbit-reverse flex h-full w-full items-center justify-center rounded-full p-2.5 transition-shadow duration-500"
+              className="accretion-ring animate-orbit-reverse flex aspect-square h-full w-full items-center justify-center rounded-full p-2.5 transition-shadow duration-500"
               style={{ boxShadow: 'var(--glow-primary), var(--glow-accent)' }}
             >
-              <span className="flex h-full w-full items-center justify-center rounded-full border-2 border-text/90 bg-bg">
-                <span className="flex h-[70%] w-[70%] items-center justify-center rounded-full border border-accent/45 bg-bg shadow-[inset_0_0_28px_rgb(139_92_246/0.35)] transition-colors duration-300 group-hover:border-primary/80" />
+              <span className="flex aspect-square h-full w-full items-center justify-center rounded-full border-2 border-text/90 bg-bg">
+                <span className="flex aspect-square h-[70%] w-[70%] items-center justify-center rounded-full border border-accent/45 bg-bg shadow-[inset_0_0_28px_rgb(139_92_246/0.35)] transition-colors duration-300 group-hover:border-primary/80" />
               </span>
             </span>
           </motion.button>

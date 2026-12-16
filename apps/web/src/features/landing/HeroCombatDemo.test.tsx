@@ -51,9 +51,11 @@ describe('HeroCombatDemo', () => {
     }
 
     expect(
-      await screen.findByRole('button', { name: /^enter the singularity$/i }, { timeout: 3000 }),
+      await screen.findByRole('button', { name: /^enter the singularity$/i }, { timeout: 3500 }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/^enter the singularity$/i)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/^enter the singularity$/i, {}, { timeout: 3500 }),
+    ).toBeInTheDocument();
     expect(screen.queryByText(/skip/i)).not.toBeInTheDocument();
   });
 });

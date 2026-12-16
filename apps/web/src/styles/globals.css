@@ -113,27 +113,38 @@
   animation: singularity-shine 0.65s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
-/* Subtle periodic left-to-right sheen for the demo answer clue (no loud border/label) */
-@keyframes singularity-hint-shine {
-  0% {
-    transform: translateX(-160%) skewX(-20deg);
-    opacity: 0;
-  }
-  8% {
-    opacity: 0.9;
-  }
-  32% {
-    transform: translateX(460%) skewX(-20deg);
-    opacity: 0;
-  }
+/* Periodic chromatic signal-anomaly glitch for the demo right-answer hint */
+@keyframes singularity-hint-glitch {
+  0%,
+  72%,
   100% {
-    transform: translateX(460%) skewX(-20deg);
-    opacity: 0;
+    transform: translateX(0);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--primary) 22%, transparent));
+  }
+  76% {
+    transform: translateX(-3px);
+    filter: drop-shadow(3px 0 0 var(--primary)) drop-shadow(-3px 0 0 var(--accent));
+  }
+  80% {
+    transform: translateX(3px);
+    filter: drop-shadow(-3px 0 0 var(--primary)) drop-shadow(3px 0 0 var(--accent));
+  }
+  84% {
+    transform: translateX(-2px);
+    filter: drop-shadow(2px 0 0 var(--accent)) drop-shadow(-2px 0 0 var(--primary));
+  }
+  88% {
+    transform: translateX(2px);
+    filter: drop-shadow(-2px 0 0 var(--primary)) drop-shadow(0 0 12px var(--accent));
+  }
+  92% {
+    transform: translateX(0);
+    filter: drop-shadow(0 0 8px color-mix(in srgb, var(--primary) 22%, transparent));
   }
 }
 
-.animate-hint-shine {
-  animation: singularity-hint-shine 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+.animate-hint-glitch {
+  animation: singularity-hint-glitch 2.2s steps(2, end) infinite;
 }
 
 /* One-shot crisp chromatic micro-glitch on button/component hover */
@@ -472,7 +483,7 @@
   .animate-glitch-in,
   .nav-energy-active,
   .animate-shine-once,
-  .animate-hint-shine,
+  .animate-hint-glitch,
   .animate-orbit-slow,
   .animate-orbit-reverse {
     animation: none !important;
