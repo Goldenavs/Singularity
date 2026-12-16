@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
-export type SentinelReaction = 'idle' | 'hit' | 'miss' | 'defeated';
+export type SentinelReaction = 'idle' | 'hit' | 'miss' | 'poke' | 'defeated';
 
 interface HorizonSentinelProps {
   hpRatio: number;
@@ -8,6 +8,8 @@ interface HorizonSentinelProps {
   /** When true, the defeated Sentinel morphs directly into the clickable Singularity Portal. */
   isPortal?: boolean;
   onEnterPortal?: () => void;
+  /** Playful video-game poke interaction when clicking the Sentinel during the encounter. */
+  onPoke?: () => void;
 }
 
 /**
@@ -20,6 +22,7 @@ export function HorizonSentinel({
   reaction,
   isPortal = false,
   onEnterPortal,
+  onPoke,
 }: HorizonSentinelProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -37,29 +40,39 @@ export function HorizonSentinel({
             x: prefersReducedMotion ? 0 : [0, -10, 9, -6, 4, 0],
             scale: prefersReducedMotion ? 1 : [1, 0.92, 1.04, 1],
           }
-        : reaction === 'miss'
+        : reaction === 'poke'
           ? {
-              scale: prefersReducedMotion ? 1 : [1, 1.07, 1],
+              rotate: prefersReducedMotion ? 0 : [0, -12, 10, -7, 4, 0],
+              scale: prefersReducedMotion ? 1 : [1, 1.12, 0.95, 1.03, 1],
             }
-          : prefersReducedMotion
-            ? { y: 0 }
-            : { y: [0, -7, 0] };
+          : reaction === 'miss'
+            ? {
+                scale: prefersReducedMotion ? 1 : [1, 1.07, 1],
+              }
+            : prefersReducedMotion
+              ? { y: 0 }
+              : { y: [0, -7, 0] };
 
   const sentinelTransition =
     reaction === 'defeated'
       ? { duration: 0.72, ease: [0.22, 1, 0.36, 1] as const }
       : reaction === 'hit'
         ? { duration: 0.36, ease: 'easeOut' as const }
-        : reaction === 'miss'
-          ? { duration: 0.28, ease: 'easeOut' as const }
-          : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' as const };
+        : reaction === 'poke'
+          ? { duration: 0.42, ease: 'easeOut' as const }
+          : reaction === 'miss'
+            ? { duration: 0.28, ease: 'easeOut' as const }
+            : { duration: 4.2, repeat: Infinity, ease: 'easeInOut' as const };
 
   return (
     <div className="relative flex aspect-square h-52 w-52 shrink-0 items-center justify-center sm:h-60 sm:w-60">
       <AnimatePresence mode="wait">
         {!isPortal ? (
-          <motion.div
+          <motion.button
             key="sentinel-form"
+            type="button"
+            onClick={onPoke}
+            aria-label="Poke Horizon Sentinel"
             animate={sentinelAnimate}
             exit={
               prefersReducedMotion
@@ -67,9 +80,9 @@ export function HorizonSentinel({
                 : { scale: 0.35, opacity: 0, rotate: 220, transition: { duration: 0.55 } }
             }
             transition={sentinelTransition}
-            className="relative flex h-full w-full items-center justify-center"
+            className="relative flex h-full w-full cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
-            {/* Impact / Miss radial flare */}
+            {/* Impact / Miss / Poke radial flare */}
             {reaction === 'hit' && (
               <motion.span
                 aria-hidden="true"
@@ -77,6 +90,15 @@ export function HorizonSentinel({
                 animate={{ scale: 1.5, opacity: 0 }}
                 transition={{ duration: 0.35 }}
                 className="pointer-events-none absolute inset-4 rounded-full border-2 border-primary"
+              />
+            )}
+            {reaction === 'poke' && (
+              <motion.span
+                aria-hidden="true"
+                initial={{ scale: 0.65, opacity: 0.9 }}
+                animate={{ scale: 1.45, opacity: 0 }}
+                transition={{ duration: 0.38 }}
+                className="pointer-events-none absolute inset-4 rounded-full border-2 border-accent"
               />
             )}
             {reaction === 'miss' && (
@@ -218,7 +240,7 @@ export function HorizonSentinel({
               <line x1="66" y1="110" x2="88" y2="110" stroke="var(--line)" strokeWidth="1" />
               <line x1="132" y1="110" x2="154" y2="110" stroke="var(--line)" strokeWidth="1" />
             </svg>
-          </motion.div>
+          </motion.button>
         ) : (
           <motion.button
             key="portal-form"

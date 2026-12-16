@@ -2,6 +2,7 @@ import { APP_NAME } from '@singularity/shared';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, CheckCircle2, Lightbulb, XCircle } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { BossBar } from '@/components/game/BossBar';
 import { HorizonSentinel, type SentinelReaction } from '@/components/game/HorizonSentinel';
@@ -20,12 +21,20 @@ const BOSS_CENTER_DURATION_MS = 1400;
 const QUESTIONS_GLITCH_DELAY_MS = 780;
 const PORTAL_SPAWN_HOLD_MS = 1250;
 const ANSWER_HINT_DELAY_MS = 2200;
+const POKE_QUIPS = [
+  'SHIELDS ACTIVE',
+  "DON'T POKE THE HORIZON",
+  'ANSWER TO STRIKE',
+  'NICE TRY',
+  'CALCULATE, ENGINEER',
+] as const;
 
 interface DamageFloat {
   id: number;
   label: string;
   isCrit: boolean;
   isMiss?: boolean;
+  isPoke?: boolean;
 }
 
 type StoryPhase = 'intro' | 'invading' | 'boss-enter' | 'combat' | 'portal-spawn' | 'portal';
@@ -51,7 +60,9 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
   const [warping, setWarping] = useState(false);
 
   const strikeTimerRef = useRef<number | null>(null);
+  const pokeTimerRef = useRef<number | null>(null);
   const floatIdRef = useRef(0);
+  const pokeCountRef = useRef(0);
 
   // Automatic story sequence:
   // intro -> invading -> boss-enter (center) -> combat (glides right + glitch-in questions)
@@ -114,10 +125,33 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
   useEffect(() => {
     return () => {
       if (strikeTimerRef.current !== null) window.clearTimeout(strikeTimerRef.current);
+      if (pokeTimerRef.current !== null) window.clearTimeout(pokeTimerRef.current);
     };
   }, []);
 
   const currentItem = DIAGNOSTIC_ITEMS[itemIndex % DIAGNOSTIC_ITEMS.length];
+
+  const handlePoke = () => {
+    if (phase === 'portal-spawn' || phase === 'portal' || reaction === 'defeated') return;
+    if (lockedChoice !== null) return;
+    if (pokeTimerRef.current !== null) window.clearTimeout(pokeTimerRef.current);
+
+    floatIdRef.current += 1;
+    const quip = POKE_QUIPS[pokeCountRef.current % POKE_QUIPS.length] ?? 'SHIELDS ACTIVE';
+    pokeCountRef.current += 1;
+
+    setReaction('poke');
+    setDamageFloat({
+      id: floatIdRef.current,
+      label: quip,
+      isCrit: false,
+      isPoke: true,
+    });
+
+    pokeTimerRef.current = window.setTimeout(() => {
+      setReaction((prev) => (prev === 'poke' ? 'idle' : prev));
+    }, 440);
+  };
 
   const handleEnterPortal = () => {
     if (prefersReducedMotion) {
@@ -450,6 +484,7 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
                         reaction={reaction}
                         isPortal={isPortalForm}
                         onEnterPortal={handleEnterPortal}
+                        onPoke={handlePoke}
                       />
 
                       <AnimatePresence>
@@ -465,12 +500,14 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
                             exit={{ opacity: 0, y: -58 }}
                             transition={{ duration: 0.6, ease: 'easeOut' }}
                             className={[
-                              'tabular-nums pointer-events-none absolute top-2 font-mono text-xl font-extrabold tracking-wider sm:text-2xl',
-                              damageFloat.isMiss
-                                ? 'text-danger'
-                                : damageFloat.isCrit
-                                  ? 'text-primary-text'
-                                  : 'text-text',
+                              'tabular-nums pointer-events-none absolute top-2 whitespace-nowrap font-mono font-extrabold tracking-wider',
+                              damageFloat.isPoke
+                                ? 'text-xs uppercase text-accent-text sm:text-sm'
+                                : damageFloat.isMiss
+                                  ? 'text-xl text-danger sm:text-2xl'
+                                  : damageFloat.isCrit
+                                    ? 'text-xl text-primary-text sm:text-2xl'
+                                    : 'text-xl text-text sm:text-2xl',
                             ].join(' ')}
                           >
                             {damageFloat.label}
@@ -504,8 +541,8 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
           </AnimatePresence>
         </div>
 
-        {/* Quiet bottom-right scroll cue only */}
-        <div className="flex w-full items-center justify-end pt-4 text-xs">
+        {/* Quiet centered bottom scroll cue */}
+        <div className="flex w-full items-center justify-center pt-4 text-xs">
           <a
             href="#mission"
             className="inline-flex items-center gap-1.5 font-hud font-semibold uppercase tracking-[0.12em] text-dim transition-colors hover:text-accent-text"
@@ -516,28 +553,32 @@ export function HeroCombatDemo({ initialPhase = 'intro' }: HeroCombatDemoProps) 
         </div>
       </div>
 
-      {/* 0.55s Gravitational Warp-Zoom Transition Overlay */}
-      <AnimatePresence>
-        {warping && (
-          <motion.div
-            aria-hidden="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-bg"
-          >
-            <motion.div
-              initial={{ scale: 0.25, opacity: 0.9, rotate: 0 }}
-              animate={{ scale: 14, opacity: 0, rotate: 180 }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-              className="accretion-ring aspect-square h-40 w-40 rounded-full p-2"
-            >
-              <div className="h-full w-full rounded-full bg-bg" />
-            </motion.div>
-          </motion.div>
+      {/* 0.55s Gravitational Warp-Zoom Transition Overlay (portaled to body at highest z-index above AuthSidebar/Navbar) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {warping && (
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                className="fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-bg"
+              >
+                <motion.div
+                  initial={{ scale: 0.25, opacity: 0.9, rotate: 0 }}
+                  animate={{ scale: 14, opacity: 0, rotate: 180 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="accretion-ring aspect-square h-40 w-40 rounded-full p-2"
+                >
+                  <div className="h-full w-full rounded-full bg-bg" />
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
         )}
-      </AnimatePresence>
     </>
   );
 }

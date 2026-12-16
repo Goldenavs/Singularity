@@ -12,7 +12,7 @@ import { SingularityAmbientCanvas } from './SingularityAmbientCanvas';
 export function LandingPage() {
   useSmoothScroll();
   const prefersReducedMotion = useReducedMotion();
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
 
   const handleScrollToHero = () => {
     const heroEl = document.getElementById('hero');
