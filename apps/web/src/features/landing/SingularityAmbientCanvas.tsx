@@ -22,7 +22,6 @@ interface SmokePlume {
   spriteIndex: number;
   alpha: number;
   pulsePhase: number;
-  /** Fluid wake offsets stirred by cursor motion */
   wakeVx: number;
   wakeVy: number;
 }
@@ -32,18 +31,21 @@ interface TrailPoint {
   y: number;
 }
 
-interface OrbitParticle {
-  radius: number;
-  angle: number;
-  speed: number;
-  eccentricity: number;
-  tilt: number;
+interface DriftParticle {
+  /** Normalized viewport coordinates (0..1) — evenly distributed, no off-centered hole */
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  swayAmp: number;
+  swaySpeed: number;
+  swayPhase: number;
   size: number;
   kind: 'violet' | 'orange' | 'photon';
   baseAlpha: number;
   twinklePhase: number;
   twinkleSpeed: number;
-  /** Interactive displacement from gravitational slingshot */
+  /** Interactive displacement from cursor gravitational slingshot */
   ox: number;
   oy: number;
   ovx: number;
@@ -63,9 +65,9 @@ const INTENSITY_SCALE: Record<
   Exclude<AmbientIntensity, 'off'>,
   { plumes: number; particles: number }
 > = {
-  low: { plumes: 10, particles: 42 },
-  medium: { plumes: 16, particles: 84 },
-  high: { plumes: 20, particles: 120 },
+  low: { plumes: 10, particles: 44 },
+  medium: { plumes: 16, particles: 88 },
+  high: { plumes: 20, particles: 124 },
 };
 
 function isLightMode(): boolean {
@@ -79,7 +81,7 @@ function isLightMode(): boolean {
  * Generates an organic multi-lobe smoke puff sprite strictly bounded inside a
  * radial feather mask (destination-in) so rotating sprites never show square edges.
  */
-function createSmokeSprite(rgb: string, seed: number): HTMLCanvasElement {
+function createSmokeSprite(rgb: string, seed: number, peakAlpha = 0.24): HTMLCanvasElement {
   const size = 256;
   const half = size * 0.5;
   const off = document.createElement('canvas');
@@ -97,9 +99,9 @@ function createSmokeSprite(rgb: string, seed: number): HTMLCanvasElement {
     const cy = half + Math.sin(a) * dist;
 
     const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-    grad.addColorStop(0, `rgba(${rgb}, 0.24)`);
-    grad.addColorStop(0.45, `rgba(${rgb}, 0.1)`);
-    grad.addColorStop(0.8, `rgba(${rgb}, 0.02)`);
+    grad.addColorStop(0, `rgba(${rgb}, ${peakAlpha})`);
+    grad.addColorStop(0.45, `rgba(${rgb}, ${peakAlpha * 0.42})`);
+    grad.addColorStop(0.8, `rgba(${rgb}, ${peakAlpha * 0.09})`);
     grad.addColorStop(1, `rgba(${rgb}, 0)`);
 
     ctx.fillStyle = grad;
@@ -124,7 +126,7 @@ function createPlumes(count: number): SmokePlume[] {
   const plumes: SmokePlume[] = [];
   for (let i = 0; i < count; i += 1) {
     const t = i / count;
-    const baseSpin = (i % 2 === 0 ? 1 : -1) * (0.025 + (i % 4) * 0.012);
+    const baseSpin = (i % 2 === 0 ? 1 : -1) * (0.024 + (i % 4) * 0.011);
     plumes.push({
       x: (i * 0.37 + 0.11) % 1,
       y: (i * 0.61 + 0.17) % 1,
@@ -135,7 +137,7 @@ function createPlumes(count: number): SmokePlume[] {
       baseSpin,
       spin: baseSpin,
       spriteIndex: i % 3,
-      alpha: 0.42 + (i % 4) * 0.1,
+      alpha: 0.44 + (i % 4) * 0.1,
       pulsePhase: i * 1.1,
       wakeVx: 0,
       wakeVy: 0,
@@ -144,31 +146,32 @@ function createPlumes(count: number): SmokePlume[] {
   return plumes;
 }
 
-function createParticles(count: number): OrbitParticle[] {
-  const particles: OrbitParticle[] = [];
+function createParticles(count: number): DriftParticle[] {
+  const particles: DriftParticle[] = [];
   for (let i = 0; i < count; i += 1) {
-    const h1 = Math.sin(i * 12.9898) * 43758.5453;
+    const h1 = Math.sin(i * 12.9898 + 0.7) * 43758.5453;
     const r1 = h1 - Math.floor(h1);
     const h2 = Math.sin(i * 78.233 + 1.5) * 43758.5453;
     const r2 = h2 - Math.floor(h2);
     const h3 = Math.sin(i * 39.425 + 3.1) * 43758.5453;
     const r3 = h3 - Math.floor(h3);
 
-    const radius = 0.1 + r1 * 0.62;
-    const speed = (0.032 + (1 - radius) * 0.055) * (r3 > 0.12 ? 1 : -0.6);
-    const kind: OrbitParticle['kind'] = r2 < 0.54 ? 'violet' : r2 < 0.9 ? 'orange' : 'photon';
+    const kind: DriftParticle['kind'] = r2 < 0.52 ? 'violet' : r2 < 0.88 ? 'orange' : 'photon';
 
     particles.push({
-      radius,
-      angle: r3 * Math.PI * 2,
-      speed,
-      eccentricity: 0.58 + (i % 5) * 0.07,
-      tilt: -0.22 + (i % 3) * 0.08,
-      size: kind === 'photon' ? 1.1 + r1 * 0.7 : 1.25 + r1 * 1.35,
+      x: r1,
+      y: r3,
+      // Gentle ambient cosmic drift across the full canvas
+      vx: (r2 - 0.35) * 0.012,
+      vy: -(0.004 + r1 * 0.009),
+      swayAmp: 6 + r3 * 14,
+      swaySpeed: 0.35 + r2 * 0.55,
+      swayPhase: r1 * Math.PI * 2,
+      size: kind === 'photon' ? 1.15 + r1 * 0.65 : 1.3 + r1 * 1.35,
       kind,
-      baseAlpha: kind === 'photon' ? 0.35 : 0.36 + r3 * 0.34,
+      baseAlpha: kind === 'photon' ? 0.38 : 0.38 + r3 * 0.34,
       twinklePhase: r2 * Math.PI * 2,
-      twinkleSpeed: 0.8 + r1 * 1.4,
+      twinkleSpeed: 0.85 + r1 * 1.35,
       ox: 0,
       oy: 0,
       ovx: 0,
@@ -198,16 +201,17 @@ export function SingularityAmbientCanvas({
     if (!ctx) return;
 
     const light = isLightMode();
+    // Luminous airy silk wisps on Photon light paper; deep cosmic smoke on Event Horizon dark
     const sprites = light
       ? [
-          createSmokeSprite('122, 31, 214', 1),
-          createSmokeSprite('210, 95, 20', 2),
-          createSmokeSprite('95, 76, 165', 3),
+          createSmokeSprite('168, 120, 245', 1, 0.2), // luminous iris-violet silk
+          createSmokeSprite('255, 168, 108', 2, 0.18), // warm sunlit apricot glow
+          createSmokeSprite('188, 174, 245', 3, 0.18), // clean periwinkle mist
         ]
       : [
-          createSmokeSprite('138, 66, 230', 1),
-          createSmokeSprite('224, 92, 18', 2),
-          createSmokeSprite('56, 42, 118', 3),
+          createSmokeSprite('138, 66, 230', 1, 0.24), // deep lensing violet smoke
+          createSmokeSprite('224, 92, 18', 2, 0.24), // subtle accretion ember smoke
+          createSmokeSprite('56, 42, 118', 3, 0.24), // cosmic dark-indigo smoke
         ];
 
     const config = INTENSITY_SCALE[intensity];
@@ -215,7 +219,6 @@ export function SingularityAmbientCanvas({
     const particles = createParticles(config.particles);
     const collapses: CollapsePulse[] = [];
 
-    // Invisible gravitational mass driven strictly by cursor velocity (no spotlight halo)
     const pointer = {
       active: false,
       x: 0,
@@ -275,10 +278,8 @@ export function SingularityAmbientCanvas({
       ctx.clearRect(0, 0, width, height);
 
       const maxDim = Math.max(width, height);
-      const cx = width * 0.54;
-      const cy = height * 0.46;
 
-      // Update cursor velocity (only stirs space when actually moving)
+      // Update cursor velocity
       if (interactive && !prefersReducedMotion && pointer.active) {
         const lerp = Math.min(1, dt * 12);
         const prevX = pointer.x;
@@ -302,17 +303,16 @@ export function SingularityAmbientCanvas({
         if (c.age >= c.duration) collapses.splice(i, 1);
       }
 
-      // 1. Billowing cosmic smoke stirred by cursor fluid wake (zero spotlight)
+      // 1. Billowing cosmic smoke stirred by cursor fluid wake
       ctx.save();
       ctx.globalCompositeOperation = light ? 'source-over' : 'screen';
-      const smokeStrength = light ? 0.34 : 0.72;
+      const smokeStrength = light ? 0.58 : 0.72;
 
       for (const plume of plumes) {
         if (!prefersReducedMotion) {
           const px = plume.x * width;
           const py = plume.y * height;
 
-          // Stir nearby smoke along cursor velocity and add vorticity spin
           if (pointer.speed > 25) {
             const dx = px - pointer.x;
             const dy = py - pointer.y;
@@ -327,7 +327,6 @@ export function SingularityAmbientCanvas({
             }
           }
 
-          // Smoothly relax wake and spin back to calm ambient drift
           const wakeDamp = Math.exp(-2.2 * dt);
           plume.wakeVx *= wakeDamp;
           plume.wakeVy *= wakeDamp;
@@ -360,27 +359,33 @@ export function SingularityAmbientCanvas({
       }
       ctx.restore();
 
-      // 2. Subtle gravitational void core darkening at the center
-      const coreRadius = Math.min(width, height) * 0.24;
-      const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreRadius);
-      coreGrad.addColorStop(0, light ? 'rgba(244, 242, 249, 0.3)' : 'rgba(6, 5, 11, 0.58)');
-      coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.fillStyle = coreGrad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreRadius, 0, Math.PI * 2);
-      ctx.fill();
-
-      // 3. Orbiting purple & orange particles with gravitational slingshot + curved trails + filaments
+      // 2. Full-field drifting purple & orange particles with slingshot trails + plasma filaments
       const activeEnergized: Array<{ x: number; y: number; energy: number; rgb: string }> = [];
-      const slingshotRadius = 210;
+      const slingshotRadius = 215;
 
       ctx.save();
       for (const p of particles) {
         if (!prefersReducedMotion) {
-          p.angle += p.speed * dt;
-          p.radius -= 0.0022 * dt;
-          if (p.radius < 0.08) {
-            p.radius = 0.72;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          // Seamless edge wrap (clear trail on wrap so no line shoots across the screen)
+          let wrapped = false;
+          if (p.x < -0.04) {
+            p.x = 1.04;
+            wrapped = true;
+          } else if (p.x > 1.04) {
+            p.x = -0.04;
+            wrapped = true;
+          }
+          if (p.y < -0.04) {
+            p.y = 1.04;
+            wrapped = true;
+          } else if (p.y > 1.04) {
+            p.y = -0.04;
+            wrapped = true;
+          }
+          if (wrapped) {
             p.ox = 0;
             p.oy = 0;
             p.ovx = 0;
@@ -389,21 +394,15 @@ export function SingularityAmbientCanvas({
           }
         }
 
-        const rx = maxDim * p.radius * 0.68;
-        const ry = rx * p.eccentricity;
-        const lx = Math.cos(p.angle) * rx;
-        const ly = Math.sin(p.angle) * ry;
-
-        const cosT = Math.cos(p.tilt);
-        const sinT = Math.sin(p.tilt);
-        const baseX = cx + lx * cosT - ly * sinT;
-        const baseY = cy + lx * sinT + ly * cosT;
+        const swayX = Math.sin(elapsed * p.swaySpeed + p.swayPhase) * p.swayAmp;
+        const swayY = Math.cos(elapsed * p.swaySpeed * 0.8 + p.swayPhase) * (p.swayAmp * 0.6);
+        const baseX = p.x * width + swayX;
+        const baseY = p.y * height + swayY;
 
         let x = baseX + p.ox;
         let y = baseY + p.oy;
 
         if (!prefersReducedMotion) {
-          // Invisible passing gravity mass: inward pull + orbital slingshot + cursor slipstream
           if (pointer.active) {
             const dx = pointer.x - x;
             const dy = pointer.y - y;
@@ -414,7 +413,6 @@ export function SingularityAmbientCanvas({
               const ny = dy / dist;
               const moveBoost = Math.min(1.6, 0.35 + pointer.speed / 350);
 
-              // Pull slightly toward the gravity well while whipping tangentially around it
               const pull = factor * 190 * moveBoost;
               const swirl = factor * 340 * moveBoost;
               p.ovx += (nx * pull - ny * swirl + pointer.vx * factor * 0.22) * dt;
@@ -423,7 +421,6 @@ export function SingularityAmbientCanvas({
             }
           }
 
-          // Click: brief gravitational implosion (0..0.18s) followed by swirling tangential ejection
           for (const c of collapses) {
             const dx = c.x - x;
             const dy = c.y - y;
@@ -434,12 +431,10 @@ export function SingularityAmbientCanvas({
               const ny = dy / dist;
               const falloff = 1 - dist / pulseR;
               if (c.age < 0.18) {
-                // Implode inward
                 const f = falloff * 520;
                 p.ovx += nx * f * dt;
                 p.ovy += ny * f * dt;
               } else {
-                // Swirling ejection burst
                 const f = falloff * 480;
                 p.ovx += (-nx * f * 0.75 - ny * f * 0.85) * dt;
                 p.ovy += (-ny * f * 0.75 + nx * f * 0.85) * dt;
@@ -448,7 +443,6 @@ export function SingularityAmbientCanvas({
             }
           }
 
-          // Soft spring return to natural black-hole orbit
           const spring = 2.6;
           const damp = Math.exp(-3.1 * dt);
           p.ovx = (p.ovx - p.ox * spring * dt) * damp;
@@ -460,7 +454,6 @@ export function SingularityAmbientCanvas({
           x = baseX + p.ox;
           y = baseY + p.oy;
 
-          // Record curved orbital trail when particle is energized
           if (p.energy > 0.12) {
             p.trail.push({ x, y });
             if (p.trail.length > 7) p.trail.shift();
@@ -471,48 +464,47 @@ export function SingularityAmbientCanvas({
 
         if (x < -16 || x > width + 16 || y < -16 || y > height + 16) continue;
 
-        const edgeFade = Math.min(1, (p.radius - 0.08) / 0.08, (0.72 - p.radius) / 0.1);
-        const twinkle = 0.65 + 0.35 * Math.sin(elapsed * p.twinkleSpeed + p.twinklePhase);
+        const twinkle = 0.68 + 0.32 * Math.sin(elapsed * p.twinkleSpeed + p.twinklePhase);
         const boost = 1 + p.energy * 0.85;
         const alpha = Math.min(
           0.95,
-          Math.max(0, p.baseAlpha * edgeFade * twinkle * boost * (light ? 0.65 : 0.9)),
+          Math.max(0, p.baseAlpha * twinkle * boost * (light ? 0.78 : 0.9)),
         );
 
         let rgb: string;
         if (p.kind === 'violet') {
           rgb = light ? '122, 31, 214' : '176, 92, 255';
         } else if (p.kind === 'orange') {
-          rgb = light ? '210, 84, 0' : '255, 106, 0';
+          rgb = light ? '232, 93, 0' : '255, 106, 0';
         } else {
-          rgb = light ? '67, 61, 87' : '246, 244, 251';
+          rgb = light ? '91, 53, 213' : '246, 244, 251';
         }
 
         if (p.energy > 0.25) {
           activeEnergized.push({ x, y, energy: p.energy, rgb });
         }
 
-        // Draw curved orbital plasma trail
+        // Curved orbital plasma trail
         if (p.trail.length > 1) {
           for (let tIdx = 1; tIdx < p.trail.length; tIdx += 1) {
             const prev = p.trail[tIdx - 1];
             const curr = p.trail[tIdx];
             if (!prev || !curr) continue;
-            const segAlpha = (tIdx / p.trail.length) * alpha * 0.45;
+            const segAlpha = (tIdx / p.trail.length) * alpha * (light ? 0.55 : 0.48);
             ctx.beginPath();
             ctx.moveTo(prev.x, prev.y);
             ctx.lineTo(curr.x, curr.y);
             ctx.strokeStyle = `rgba(${rgb}, ${segAlpha})`;
-            ctx.lineWidth = Math.max(0.8, (tIdx / p.trail.length) * p.size);
+            ctx.lineWidth = Math.max(0.85, (tIdx / p.trail.length) * p.size);
             ctx.stroke();
           }
         }
 
-        // Soft ember/violet glow on larger or slingshotted particles
-        if ((p.size > 1.75 || p.energy > 0.3) && !light) {
+        // Soft halo on larger or energized particles
+        if (p.size > 1.75 || p.energy > 0.3) {
           ctx.beginPath();
-          ctx.arc(x, y, p.size * (2.4 + p.energy * 1.4), 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(${rgb}, ${alpha * 0.2})`;
+          ctx.arc(x, y, p.size * (2.3 + p.energy * 1.3), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rgb}, ${alpha * (light ? 0.14 : 0.2)})`;
           ctx.fill();
         }
 
@@ -522,8 +514,8 @@ export function SingularityAmbientCanvas({
         ctx.fill();
       }
 
-      // 4. Brief hair-thin plasma filaments between closely swept particles
-      const maxFilamentDist = 92;
+      // 3. Hair-thin plasma filaments between closely swept particles
+      const maxFilamentDist = 96;
       for (let i = 0; i < activeEnergized.length; i += 1) {
         const a = activeEnergized[i];
         if (!a) continue;
@@ -533,7 +525,7 @@ export function SingularityAmbientCanvas({
           const d = Math.hypot(a.x - b.x, a.y - b.y);
           if (d < maxFilamentDist) {
             const fa =
-              (1 - d / maxFilamentDist) * Math.min(a.energy, b.energy) * (light ? 0.22 : 0.34);
+              (1 - d / maxFilamentDist) * Math.min(a.energy, b.energy) * (light ? 0.32 : 0.36);
             ctx.beginPath();
             ctx.moveTo(a.x, a.y);
             ctx.lineTo(b.x, b.y);
@@ -545,17 +537,17 @@ export function SingularityAmbientCanvas({
       }
       ctx.restore();
 
-      // 5. Calm outer vignette
+      // 4. Clean outer vignette (deep void in dark mode, ultra-soft cool iris tint in light mode)
       const vignette = ctx.createRadialGradient(
         width * 0.5,
         height * 0.45,
-        Math.min(width, height) * 0.22,
+        Math.min(width, height) * 0.25,
         width * 0.5,
         height * 0.5,
-        maxDim * 0.76,
+        maxDim * 0.78,
       );
       vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
-      vignette.addColorStop(1, light ? 'rgba(11, 9, 18, 0.07)' : 'rgba(5, 4, 10, 0.62)');
+      vignette.addColorStop(1, light ? 'rgba(122, 31, 214, 0.045)' : 'rgba(5, 4, 10, 0.58)');
       ctx.fillStyle = vignette;
       ctx.fillRect(0, 0, width, height);
     };

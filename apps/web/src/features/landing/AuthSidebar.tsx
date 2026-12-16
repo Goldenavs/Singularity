@@ -441,11 +441,11 @@ export function AuthSidebar({
         ].join(' ')}
       />
 
-      {/* Desktop Fixed Collapsible/Draggable Sidebar */}
+      {/* Desktop Fixed Collapsible/Draggable Frosted Glass Sidebar */}
       <aside
         aria-label="Account sign-in panel"
         className={[
-          'fixed left-0 top-0 z-30 hidden h-screen shrink-0 flex-col justify-center border-r border-line bg-surface transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:flex',
+          'fixed left-0 top-0 z-30 hidden h-screen shrink-0 flex-col justify-center border-r border-line/70 bg-surface/72 backdrop-blur-xl transition-[width] duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] lg:flex',
           widthClass,
         ].join(' ')}
       >
@@ -517,7 +517,7 @@ export function AuthSidebar({
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-              className="no-scrollbar relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-r border-line bg-surface px-6 py-8"
+              className="no-scrollbar relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-r border-line/70 bg-surface/82 px-6 py-8 backdrop-blur-xl"
             >
               <motion.button
                 type="button"
