@@ -4,10 +4,21 @@ import { DIAGNOSTIC_ITEMS } from '@/data/diagnostic-items';
 import { HeroCombatDemo } from './HeroCombatDemo';
 
 describe('HeroCombatDemo', () => {
-  it('renders Horizon Sentinel, full HP, and the first question immediately', () => {
+  it('opens on the calm Singularity hero before the invasion', () => {
     render(
       <MemoryRouter>
         <HeroCombatDemo />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: /singularity/i })).toBeInTheDocument();
+    expect(screen.getByText(/reach your singularity\./i)).toBeInTheDocument();
+  });
+
+  it('renders clean combat stage with question, clue, and Horizon Sentinel (no Elo/HP/PSAD clutter)', () => {
+    render(
+      <MemoryRouter>
+        <HeroCombatDemo initialPhase="combat" />
       </MemoryRouter>,
     );
 
@@ -17,12 +28,14 @@ describe('HeroCombatDemo', () => {
       '900',
     );
     expect(screen.getByText(DIAGNOSTIC_ITEMS[0]!.prompt)).toBeInTheDocument();
+    expect(screen.getByText(DIAGNOSTIC_ITEMS[0]!.clue)).toBeInTheDocument();
+    expect(screen.queryByText(/^PSAD$/i)).not.toBeInTheDocument();
   });
 
   it('opens the Singularity Portal after 3 correct strikes', async () => {
     render(
       <MemoryRouter>
-        <HeroCombatDemo />
+        <HeroCombatDemo initialPhase="combat" />
       </MemoryRouter>,
     );
 

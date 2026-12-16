@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { id: 'ranks', label: 'Ranks' },
 ] as const;
 
-const SCROLL_SPY_SECTIONS = ['hero', 'mission', 'modes', 'engine', 'ranks'] as const;
+const SCROLL_SPY_SECTIONS = ['mission', 'modes', 'engine', 'ranks'] as const;
 
 interface LandingNavbarProps {
   sidebarCollapsed: boolean;
@@ -21,7 +21,7 @@ interface LandingNavbarProps {
 export function LandingNavbar({ sidebarCollapsed, onNavigateSection }: LandingNavbarProps) {
   const prefersReducedMotion = useReducedMotion();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>('hero');
+  const [activeSection, setActiveSection] = useState<string>('mission');
   const isScrollingRef = useRef(false);
 
   useEffect(() => {

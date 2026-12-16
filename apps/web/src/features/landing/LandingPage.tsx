@@ -20,7 +20,7 @@ export function LandingPage() {
     if (!prefersReducedMotion && window.matchMedia?.('(pointer: fine)').matches) {
       window.dispatchEvent(new CustomEvent('singularity:scrollto', { detail: { id: 'hero' } }));
     } else {
-      const top = heroEl.getBoundingClientRect().top + window.scrollY - 72;
+      const top = heroEl.getBoundingClientRect().top + window.scrollY;
       window.scrollTo({
         top: Math.max(0, top),
         behavior: prefersReducedMotion ? 'auto' : 'smooth',
@@ -40,17 +40,18 @@ export function LandingPage() {
       <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <InAppBrowserBanner />
 
-        <LandingNavbar sidebarCollapsed={sidebarCollapsed} onNavigateSection={() => {}} />
-
-        {/* SECTION 1: INSTANT-PLAY HERO BOSS ENCOUNTER */}
+        {/* SECTION 1: FULL-VIEWPORT HERO (NO NAVBAR HERE) */}
         <section
           id="hero"
-          className="relative flex min-h-[calc(100dvh-76px)] flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-8 sm:px-6 lg:px-8"
+          className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden border-b border-line/60 px-4 py-8 sm:px-6 lg:px-10"
         >
           <div className="relative z-10 w-full">
             <HeroCombatDemo />
           </div>
         </section>
+
+        {/* STICKY NAVBAR ONLY APPEARS STARTING AT #mission (DESKTOP + MOBILE) */}
+        <LandingNavbar sidebarCollapsed={sidebarCollapsed} onNavigateSection={() => {}} />
 
         {/* SECTIONS 2–5: STORY, MODES, MATH ENGINE, RANK LADDER */}
         <LandingSections onStartDiagnostic={handleScrollToHero} />
