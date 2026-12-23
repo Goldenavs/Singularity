@@ -6,6 +6,7 @@ import { LeaderboardPage } from '@/features/leaderboard/LeaderboardPage';
 import { MissionsPage } from '@/features/missions/MissionsPage';
 import { ProfilePage } from '@/features/profile/ProfilePage';
 import { QuestsPage } from '@/features/quests/QuestsPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 import { VaultPage } from '@/features/vault/VaultPage';
 import { AppShell } from './layouts/AppShell';
 
@@ -70,7 +71,7 @@ export const routes: RouteObject[] = [
         path: '/profile',
         element: <ProfilePage />,
       },
-      { path: '/settings', element: <PlaceholderScreen title="Settings" srs="FR-SET-01" /> },
+      { path: '/settings', element: <SettingsPage /> },
       { path: '/shop', element: <PlaceholderScreen title="Tactical Shop" srs="FR-SHP-01" /> },
       {
         path: '/legal',

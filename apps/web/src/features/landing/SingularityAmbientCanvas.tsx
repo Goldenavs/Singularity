@@ -1,8 +1,8 @@
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
-import { useTheme } from '@/app/providers';
+import { useTheme, useVisualPreferences, type AmbientIntensity } from '@/app/providers';
 
-export type AmbientIntensity = 'off' | 'low' | 'medium' | 'high';
+export type { AmbientIntensity };
 
 interface SingularityAmbientCanvasProps {
   /** Hooked up to Settings in a future branch (FR-SET-02). */
@@ -184,10 +184,13 @@ function createParticles(count: number): DriftParticle[] {
 }
 
 export function SingularityAmbientCanvas({
-  intensity = 'medium',
-  interactive = true,
+  intensity: intensityProp,
+  interactive: interactiveProp,
 }: SingularityAmbientCanvasProps) {
   const { theme } = useTheme();
+  const { ambientIntensity, ambientInteractive } = useVisualPreferences();
+  const intensity = intensityProp ?? ambientIntensity;
+  const interactive = interactiveProp ?? ambientInteractive;
   const prefersReducedMotion = useReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [ready, setReady] = useState(false);

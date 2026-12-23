@@ -4,7 +4,6 @@ import { RouterProvider } from 'react-router';
 import { Providers } from './app/providers';
 import { router } from './app/router';
 import { SplashScreen } from './components/game/SplashScreen';
-import { FloatingThemeToggle } from './components/ui/FloatingThemeToggle';
 import './styles/globals.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -12,7 +11,6 @@ createRoot(document.getElementById('root')!).render(
     <Providers>
       <SplashScreen />
       <RouterProvider router={router} />
-      <FloatingThemeToggle />
     </Providers>
   </StrictMode>,
 );
