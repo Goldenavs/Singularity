@@ -4,6 +4,7 @@ import { ModeHubPage } from '@/features/hub/ModeHubPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { LeaderboardPage } from '@/features/leaderboard/LeaderboardPage';
 import { MissionsPage } from '@/features/missions/MissionsPage';
+import { ProfilePage } from '@/features/profile/ProfilePage';
 import { QuestsPage } from '@/features/quests/QuestsPage';
 import { VaultPage } from '@/features/vault/VaultPage';
 import { AppShell } from './layouts/AppShell';
@@ -67,7 +68,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/profile',
-        element: <PlaceholderScreen title="Profile & Dossier" srs="FR-PRF-01" />,
+        element: <ProfilePage />,
       },
       { path: '/settings', element: <PlaceholderScreen title="Settings" srs="FR-SET-01" /> },
       { path: '/shop', element: <PlaceholderScreen title="Tactical Shop" srs="FR-SHP-01" /> },
