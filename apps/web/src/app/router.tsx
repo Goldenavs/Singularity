@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ArenaPage } from '@/features/arena/ArenaPage';
 import { ModeHubPage } from '@/features/hub/ModeHubPage';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { MissionsPage } from '@/features/missions/MissionsPage';
 import { QuestsPage } from '@/features/quests/QuestsPage';
 import { AppShell } from './layouts/AppShell';
 
@@ -40,7 +41,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/quests/:questSlug/missions',
-        element: <PlaceholderScreen title="Daily Quests & Mistakes Inbox" srs="FR-MIS-01" />,
+        element: <MissionsPage />,
       },
       {
         path: '/quests/:questSlug/leaderboard',
