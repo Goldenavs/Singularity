@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ArenaPage } from '@/features/arena/ArenaPage';
 import { ModeHubPage } from '@/features/hub/ModeHubPage';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { QuestsPage } from '@/features/quests/QuestsPage';
 import { AppShell } from './layouts/AppShell';
 
 function PlaceholderScreen({ title, srs }: { title: string; srs: string }) {
@@ -32,7 +33,7 @@ export const routes: RouteObject[] = [
   {
     element: <AppShell />,
     children: [
-      { path: '/quests', element: <PlaceholderScreen title="Quest Selection" srs="FR-QST-01" /> },
+      { path: '/quests', element: <QuestsPage /> },
       {
         path: '/quests/:questSlug',
         element: <ModeHubPage />,
