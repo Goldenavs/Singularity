@@ -2,6 +2,7 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ArenaPage } from '@/features/arena/ArenaPage';
 import { ModeHubPage } from '@/features/hub/ModeHubPage';
 import { LandingPage } from '@/features/landing/LandingPage';
+import { LeaderboardPage } from '@/features/leaderboard/LeaderboardPage';
 import { MissionsPage } from '@/features/missions/MissionsPage';
 import { QuestsPage } from '@/features/quests/QuestsPage';
 import { AppShell } from './layouts/AppShell';
@@ -45,7 +46,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/quests/:questSlug/leaderboard',
-        element: <PlaceholderScreen title="Leaderboards" srs="FR-LDR-01" />,
+        element: <LeaderboardPage />,
       },
       {
         path: '/quests/:questSlug/vault',
