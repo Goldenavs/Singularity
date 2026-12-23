@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { ModeHubPage } from '@/features/hub/ModeHubPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { AppShell } from './layouts/AppShell';
 
@@ -33,7 +34,7 @@ export const routes: RouteObject[] = [
       { path: '/quests', element: <PlaceholderScreen title="Quest Selection" srs="FR-QST-01" /> },
       {
         path: '/quests/:questSlug',
-        element: <PlaceholderScreen title="Mode Hub" srs="FR-HUB-01" />,
+        element: <ModeHubPage />,
       },
       {
         path: '/quests/:questSlug/missions',
