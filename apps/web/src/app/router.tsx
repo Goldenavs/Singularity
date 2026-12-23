@@ -1,4 +1,5 @@
 import { createBrowserRouter, type RouteObject } from 'react-router';
+import { ArenaPage } from '@/features/arena/ArenaPage';
 import { ModeHubPage } from '@/features/hub/ModeHubPage';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { AppShell } from './layouts/AppShell';
@@ -22,7 +23,7 @@ export const routes: RouteObject[] = [
   { path: '/', element: <LandingPage /> },
   { path: '/auth', element: <PlaceholderScreen title="Sign In & Claim" srs="FR-LND-05" /> },
   { path: '/auth/callback', element: <PlaceholderScreen title="Auth Callback" srs="8.3" /> },
-  { path: '/play/:sessionId', element: <PlaceholderScreen title="Core Arena" srs="FR-ARN-01" /> },
+  { path: '/play/:sessionId', element: <ArenaPage /> },
   { path: '/checkout/return', element: <PlaceholderScreen title="Confirming Payment" srs="7.3" /> },
   {
     path: '/c/:ghostCode',
