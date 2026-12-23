@@ -5,6 +5,7 @@ import { LandingPage } from '@/features/landing/LandingPage';
 import { LeaderboardPage } from '@/features/leaderboard/LeaderboardPage';
 import { MissionsPage } from '@/features/missions/MissionsPage';
 import { QuestsPage } from '@/features/quests/QuestsPage';
+import { VaultPage } from '@/features/vault/VaultPage';
 import { AppShell } from './layouts/AppShell';
 
 function PlaceholderScreen({ title, srs }: { title: string; srs: string }) {
@@ -50,7 +51,7 @@ export const routes: RouteObject[] = [
       },
       {
         path: '/quests/:questSlug/vault',
-        element: <PlaceholderScreen title="Reviewer Vault" srs="FR-VLT-01" />,
+        element: <VaultPage />,
       },
       {
         path: '/quests/:questSlug/versus',
