@@ -12,6 +12,7 @@ import { ProfilePage } from '@/features/profile/ProfilePage';
 import { QuestsPage } from '@/features/quests/QuestsPage';
 import { SettingsPage } from '@/features/settings/SettingsPage';
 import { VaultPage } from '@/features/vault/VaultPage';
+import { VersusPage } from '@/features/versus/VersusPage';
 import { AppShell } from './layouts/AppShell';
 
 export const routes: RouteObject[] = [
@@ -29,7 +30,7 @@ export const routes: RouteObject[] = [
       { path: '/quests/:questSlug/missions', element: <MissionsPage /> },
       { path: '/quests/:questSlug/leaderboard', element: <LeaderboardPage /> },
       { path: '/quests/:questSlug/vault', element: <VaultPage /> },
-      { path: '/quests/:questSlug/versus', element: <ComingSoonPage module="versus" /> },
+      { path: '/quests/:questSlug/versus', element: <VersusPage /> },
       { path: '/quests/:questSlug/mock', element: <ComingSoonPage module="mock" /> },
       { path: '/quests/:questSlug/snap', element: <ComingSoonPage module="snap" /> },
       { path: '/profile', element: <ProfilePage /> },
